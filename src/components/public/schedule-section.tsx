@@ -126,43 +126,43 @@ function ClassCard({
   return (
     <li
       className={cn(
-        "flex gap-4 rounded-(--lt-card-radius) border border-(--lt-fg)/12 bg-(--lt-fg)/4 p-4",
+        "flex items-center gap-3 rounded-(--lt-card-radius) border border-(--lt-fg)/12 bg-(--lt-fg)/4 py-3.5 pr-3.5 pl-4",
         // Cancelada: borda tracejada e texto riscado, sem baixar o contraste
         canceled && "border-dashed border-(--lt-fg)/30 bg-transparent",
       )}
     >
-      <div className="flex w-14 shrink-0 flex-col">
-        <span className={cn("text-lg leading-6 font-semibold tabular-nums", canceled && "line-through")}>
-          {o.startTime}
-        </span>
-        <span className="text-xs opacity-80">{o.durationMin} min</span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className={cn("text-lg leading-6 font-semibold tabular-nums", canceled && "line-through")}>
+            {o.startTime}
+          </span>
+          <span className="text-xs opacity-80">
+            {o.durationMin} min{o.level ? ` · ${o.level}` : ""}
+          </span>
+          {o.kind === "EXTRA" && <Badge>✨ Extra</Badge>}
+          {o.kind === "CHANGED" && !canceled && <Badge>Alterada</Badge>}
+        </p>
+        <p className={cn("leading-snug font-semibold", canceled && "line-through")}>{o.title}</p>
+        <StudioLabel studio={o.studio} />
+        {canceled && o.cancelReason && <p className="text-xs opacity-80">{o.cancelReason}</p>}
+        {!canceled && o.notes && <p className="text-xs opacity-80">{o.notes}</p>}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <p className={cn("text-base leading-6 font-semibold", canceled && "line-through")}>{o.title}</p>
-          {o.kind === "EXTRA" && <Badge>✨ Aula extra</Badge>}
-          {o.kind === "CHANGED" && !canceled && <Badge>Alterada</Badge>}
-        </div>
-        {o.level && <p className="text-xs opacity-80">{o.level}</p>}
-        <StudioLabel studio={o.studio} />
-        {canceled ? (
-          <p className="text-sm font-medium">Cancelada{o.cancelReason ? ` · ${o.cancelReason}` : ""}</p>
-        ) : (
-          <>
-            {o.notes && <p className="text-xs opacity-80">{o.notes}</p>}
-            <a
-              href={classClickHref(o)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Agendar ${o.title} às ${o.startTime} no ${o.studio.name}`}
-              className={themedButtonClass(buttonStyle, "mt-1 self-start px-4 py-2 text-sm")}
-            >
-              Agendar →
-            </a>
-          </>
-        )}
-      </div>
+      {canceled ? (
+        <span className="shrink-0 rounded-full border border-dashed border-(--lt-fg)/40 px-3 py-1.5 text-xs font-medium">
+          Cancelada
+        </span>
+      ) : (
+        <a
+          href={classClickHref(o)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Agendar ${o.title} às ${o.startTime} no ${o.studio.name}`}
+          className={themedButtonClass(buttonStyle, "shrink-0 gap-1 px-4 py-2.5 text-sm")}
+        >
+          Agendar <span aria-hidden>→</span>
+        </a>
+      )}
     </li>
   );
 }
@@ -170,31 +170,34 @@ function ClassCard({
 function StudioLabel({ studio }: { studio: Occurrence["studio"] }) {
   const content = (
     <>
-      <span className="flex items-center gap-2 text-sm font-medium">
-        <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: studio.color }} />
-        {studio.name}
-        {studio.mapsUrl && <MapPin aria-hidden size={14} className="shrink-0 opacity-80" />}
+      <span aria-hidden className="mt-1 size-2 shrink-0 rounded-full" style={{ background: studio.color }} />
+      <span className="min-w-0">
+        <span className="font-medium">{studio.name}</span>
+        {studio.mapsUrl && (
+          <MapPin aria-hidden size={12} className="ml-1 inline-block align-[-1px] opacity-70" />
+        )}
+        {studio.address && <span className="opacity-80"> · {studio.address}</span>}
       </span>
-      {studio.address && <span className="pl-4.5 text-xs opacity-80">{studio.address}</span>}
     </>
   );
+  const className = "flex items-start gap-1.5 text-xs leading-4";
   return studio.mapsUrl ? (
     <a
       href={studio.mapsUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex flex-col underline-offset-2 hover:underline"
+      className={cn(className, "underline-offset-2 hover:underline")}
     >
       {content}
     </a>
   ) : (
-    <p className="flex flex-col">{content}</p>
+    <p className={className}>{content}</p>
   );
 }
 
 function Badge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="shrink-0 rounded-full bg-(--lt-accent)/20 px-2.5 py-1 text-xs font-medium">
+    <span className="shrink-0 rounded-full bg-(--lt-accent)/20 px-2 py-0.5 text-[0.7rem] font-medium">
       {children}
     </span>
   );
