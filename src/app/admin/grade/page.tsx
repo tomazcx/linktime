@@ -78,7 +78,11 @@ async function SlotList() {
                         {st?.name} · {s.durationMin} min
                       </span>
                     </Link>
-                    <ActiveToggle id={s.id} active={s.active} />
+                    <ActiveToggle
+                      id={s.id}
+                      active={s.active}
+                      label={`${WEEKDAYS[weekday]} ${s.startTime.slice(0, 5)} ${s.title}`}
+                    />
                   </li>
                 );
               })}

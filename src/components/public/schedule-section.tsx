@@ -40,7 +40,7 @@ export function ScheduleSection({ schedule, studios, today, buttonStyle }: Props
       </h2>
 
       {schedule.blackouts.map((b) => (
-        <p key={b.id} className="rounded-(--lt-radius) bg-(--lt-accent)/15 px-4 py-3 text-sm">
+        <p key={b.id} className="rounded-(--lt-card-radius) bg-(--lt-accent)/15 px-4 py-3 text-sm">
           🌴 {b.studioId ? `${studioName(b.studioId)}: sem aulas` : "Sem aulas"} de{" "}
           {formatLongDate(b.startDate)} a {formatLongDate(b.endDate)}
           {b.reason ? ` · ${b.reason}` : ""}
@@ -66,12 +66,12 @@ export function ScheduleSection({ schedule, studios, today, buttonStyle }: Props
       )}
 
       {days.length === 0 ? (
-        <p className="text-sm opacity-70">Nenhuma aula nos próximos dias.</p>
+        <p className="text-sm opacity-80">Nenhuma aula nos próximos dias.</p>
       ) : (
         <ol className="flex flex-col gap-5">
           {days.map((day) => (
             <li key={day.date} className="flex flex-col gap-2">
-              <h3 className="text-sm font-semibold uppercase tracking-wide opacity-70">
+              <h3 className="text-sm font-semibold uppercase tracking-wide opacity-80">
                 {formatDayLabel(day.date, today)}
               </h3>
               <ul className="flex flex-col gap-2">
@@ -125,40 +125,43 @@ function ClassCard({
   return (
     <li
       className={cn(
-        "flex flex-col gap-2 rounded-(--lt-radius) border border-(--lt-fg)/15 bg-(--lt-fg)/5 p-4",
-        canceled && "opacity-60",
+        "flex gap-4 rounded-(--lt-card-radius) border border-(--lt-fg)/12 bg-(--lt-fg)/4 p-4",
+        // Cancelada: borda tracejada e texto riscado, sem baixar o contraste
+        canceled && "border-dashed border-(--lt-fg)/30 bg-transparent",
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
-          <p className={cn("text-lg font-semibold tabular-nums", canceled && "line-through")}>
-            {o.startTime} <span className="font-normal">· {o.title}</span>
-          </p>
-          <p className="text-sm opacity-75">
-            {o.durationMin} min{o.level ? ` · ${o.level}` : ""}
-          </p>
-        </div>
-        {o.kind === "EXTRA" && <Badge>✨ Aula extra</Badge>}
-        {o.kind === "CHANGED" && !canceled && <Badge>Alterada</Badge>}
+      <div className="flex w-14 shrink-0 flex-col">
+        <span className={cn("text-lg leading-6 font-semibold tabular-nums", canceled && "line-through")}>
+          {o.startTime}
+        </span>
+        <span className="text-xs opacity-80">{o.durationMin} min</span>
       </div>
 
-      <StudioLabel studio={o.studio} />
-
-      {canceled ? (
-        <p className="text-sm font-medium">Cancelada{o.cancelReason ? ` · ${o.cancelReason}` : ""}</p>
-      ) : (
-        <>
-          {o.notes && <p className="text-sm opacity-75">{o.notes}</p>}
-          <a
-            href={o.bookingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={themedButtonClass(buttonStyle, "py-2.5 text-sm")}
-          >
-            Agendar →
-          </a>
-        </>
-      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p className={cn("text-base leading-6 font-semibold", canceled && "line-through")}>{o.title}</p>
+          {o.kind === "EXTRA" && <Badge>✨ Aula extra</Badge>}
+          {o.kind === "CHANGED" && !canceled && <Badge>Alterada</Badge>}
+        </div>
+        {o.level && <p className="text-xs opacity-80">{o.level}</p>}
+        <StudioLabel studio={o.studio} />
+        {canceled ? (
+          <p className="text-sm font-medium">Cancelada{o.cancelReason ? ` · ${o.cancelReason}` : ""}</p>
+        ) : (
+          <>
+            {o.notes && <p className="text-xs opacity-80">{o.notes}</p>}
+            <a
+              href={o.bookingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Agendar ${o.title} às ${o.startTime} no ${o.studio.name}`}
+              className={themedButtonClass(buttonStyle, "mt-1 self-start px-4 py-2 text-sm")}
+            >
+              Agendar →
+            </a>
+          </>
+        )}
+      </div>
     </li>
   );
 }
@@ -166,10 +169,12 @@ function ClassCard({
 function StudioLabel({ studio }: { studio: Occurrence["studio"] }) {
   const content = (
     <>
-      <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: studio.color }} />
-      <span className="font-medium">{studio.name}</span>
-      {studio.address && <span className="truncate opacity-70">· {studio.address}</span>}
-      {studio.mapsUrl && <MapPin aria-hidden size={14} className="shrink-0 opacity-70" />}
+      <span className="flex items-center gap-2 text-sm font-medium">
+        <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: studio.color }} />
+        {studio.name}
+        {studio.mapsUrl && <MapPin aria-hidden size={14} className="shrink-0 opacity-80" />}
+      </span>
+      {studio.address && <span className="pl-4.5 text-xs opacity-80">{studio.address}</span>}
     </>
   );
   return studio.mapsUrl ? (
@@ -177,12 +182,12 @@ function StudioLabel({ studio }: { studio: Occurrence["studio"] }) {
       href={studio.mapsUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-2 text-sm underline-offset-2 hover:underline"
+      className="flex flex-col underline-offset-2 hover:underline"
     >
       {content}
     </a>
   ) : (
-    <p className="flex items-center gap-2 text-sm">{content}</p>
+    <p className="flex flex-col">{content}</p>
   );
 }
 

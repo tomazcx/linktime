@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "@/components/admin/use-form-action";
 import { CheckboxField, Field, FormMessage, selectClassName } from "@/components/admin/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,12 +32,12 @@ export function ClassSlotForm({
   studios: { id: string; name: string }[];
   defaultValues?: ClassSlotFormValues;
 }) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const { state, pending, formProps } = useFormAction(action, {});
   const e = state.fieldErrors ?? {};
   const v = defaultValues;
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form {...formProps} className="flex flex-col gap-5">
       <FormMessage message={state.message} />
       <Field label="Aula" htmlFor="title" error={e.title} hint="Ex.: Hatha, Vinyasa, Yin.">
         <Input id="title" name="title" defaultValue={v?.title} required maxLength={80} />

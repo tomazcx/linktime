@@ -1,0 +1,1 @@
+ALTER TABLE "profile" ALTER COLUMN "theme" SET DEFAULT '{"background":{"type":"solid","color":"#f4efe6"},"textColor":"#2f3a2f","button":{"bg":"#5f714d","text":"#ffffff","style":"filled","radius":"pill"},"accentColor":"#c97b4a","fontHeading":"cormorant-garamond","fontBody":"inter"}'::jsonb;

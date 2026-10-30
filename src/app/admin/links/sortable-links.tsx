@@ -8,7 +8,9 @@ import {
   TouchSensor,
   useSensor,
   useSensors,
+  type Announcements,
   type DragEndEvent,
+  type ScreenReaderInstructions,
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -37,10 +39,26 @@ export type LinkItem = {
   scheduled: boolean;
 };
 
+const screenReaderInstructions: ScreenReaderInstructions = {
+  draggable:
+    "Para mover, pressione espaço. Use as setas para mudar a posição e espaço de novo para soltar, ou Esc para cancelar.",
+};
+
 export function SortableLinks({ initialLinks }: { initialLinks: LinkItem[] }) {
   const [links, setLinks] = useState(initialLinks);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+
+  const labelOf = (id: string | number) => links.find((l) => l.id === id)?.label ?? "";
+  const positionOf = (id: string | number) => links.findIndex((l) => l.id === id) + 1;
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `${labelOf(active.id)} selecionado, posição ${positionOf(active.id)}.`,
+    onDragOver: ({ active, over }) =>
+      over ? `${labelOf(active.id)} na posição ${positionOf(over.id)}.` : undefined,
+    onDragEnd: ({ active, over }) =>
+      over ? `${labelOf(active.id)} solto na posição ${positionOf(over.id)}.` : undefined,
+    onDragCancel: ({ active }) => `Movimento de ${labelOf(active.id)} cancelado.`,
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -72,7 +90,12 @@ export function SortableLinks({ initialLinks }: { initialLinks: LinkItem[] }) {
       <p className="text-xs text-muted-foreground" aria-live="polite">
         {pending ? "Salvando ordem…" : error ?? "Arraste pela alça para reordenar."}
       </p>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+        accessibility={{ announcements, screenReaderInstructions }}
+      >
         <SortableContext items={links} strategy={verticalListSortingStrategy}>
           <ul className="flex flex-col gap-2">
             {links.map((l) => (

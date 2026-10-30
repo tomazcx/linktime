@@ -1,5 +1,6 @@
 "use client";
 
+import { Ban } from "lucide-react";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Icon, ICON_KEYS, ICONS } from "@/lib/icons";
@@ -8,6 +9,10 @@ import { cn } from "@/lib/utils";
 const normalize = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
+const optionClassName =
+  "flex aspect-square cursor-pointer items-center justify-center rounded-md hover:bg-muted has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring";
+
+/** Radios nativos: Tab entra/sai do grupo, setas navegam entre os ícones. */
 export function IconPicker({ name, defaultValue }: { name: string; defaultValue: string | null }) {
   const [value, setValue] = useState(defaultValue ?? "");
   const [query, setQuery] = useState("");
@@ -16,61 +21,59 @@ export function IconPicker({ name, defaultValue }: { name: string; defaultValue:
   const keys = q
     ? ICON_KEYS.filter((k) => normalize(`${k} ${ICONS[k].label}`).includes(q))
     : ICON_KEYS;
+  // O selecionado continua no formulário mesmo fora do filtro da busca.
+  const hiddenSelection = value !== "" && !keys.some((k) => k === value);
 
   return (
     <div className="flex flex-col gap-3">
-      <input type="hidden" name={name} value={value} />
       <div className="flex items-center gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-md border">
-          {value ? <Icon name={value} size={22} /> : <span className="text-xs text-muted-foreground">—</span>}
+        <div
+          className="flex size-10 shrink-0 items-center justify-center rounded-md border"
+          aria-hidden
+        >
+          {value ? <Icon name={value} size={22} /> : <Ban size={18} className="text-muted-foreground" />}
         </div>
         <Input
           type="search"
-          placeholder="Buscar ícone (ex.: instagram, folha, lua)"
+          placeholder="Buscar ícone"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Buscar ícone"
         />
       </div>
-      <div
-        role="radiogroup"
-        aria-label="Ícone"
-        className="grid max-h-56 grid-cols-6 gap-1 overflow-y-auto rounded-md border p-2 sm:grid-cols-8"
-      >
-        <button
-          type="button"
-          role="radio"
-          aria-checked={value === ""}
-          onClick={() => setValue("")}
-          title="Sem ícone"
-          className={cn(
-            "flex aspect-square items-center justify-center rounded-md text-xs text-muted-foreground hover:bg-muted",
-            value === "" && "bg-primary text-primary-foreground hover:bg-primary",
-          )}
-        >
-          Nenhum
-        </button>
+      {hiddenSelection && <input type="hidden" name={name} value={value} />}
+      <fieldset className="grid max-h-56 grid-cols-6 gap-1 overflow-y-auto rounded-md border p-2 sm:grid-cols-8">
+        <legend className="sr-only">Ícone</legend>
+        <label className={optionClassName} title="Sem ícone">
+          <input
+            type="radio"
+            name={name}
+            value=""
+            checked={value === ""}
+            onChange={() => setValue("")}
+            className="sr-only"
+          />
+          <Ban size={18} aria-hidden />
+          <span className="sr-only">Sem ícone</span>
+        </label>
         {keys.map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="radio"
-            aria-checked={value === k}
-            aria-label={ICONS[k].label}
-            title={ICONS[k].label}
-            onClick={() => setValue(k)}
-            className={cn(
-              "flex aspect-square items-center justify-center rounded-md hover:bg-muted",
-              value === k && "bg-primary text-primary-foreground hover:bg-primary",
-            )}
-          >
+          <label key={k} className={optionClassName} title={ICONS[k].label}>
+            <input
+              type="radio"
+              name={name}
+              value={k}
+              checked={value === k}
+              onChange={() => setValue(k)}
+              className="sr-only"
+            />
             <Icon name={k} size={20} />
-          </button>
+            <span className="sr-only">{ICONS[k].label}</span>
+          </label>
         ))}
         {keys.length === 0 && (
           <p className="col-span-full p-2 text-sm text-muted-foreground">Nenhum ícone encontrado.</p>
         )}
-      </div>
+      </fieldset>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useOptimistic, useTransition } from "react";
 import { toggleClassSlot } from "./actions";
 
-export function ActiveToggle({ id, active }: { id: string; active: boolean }) {
+export function ActiveToggle({ id, active, label }: { id: string; active: boolean; label: string }) {
   const [optimistic, setOptimistic] = useOptimistic(active);
   const [, startTransition] = useTransition();
   return (
@@ -18,6 +18,7 @@ export function ActiveToggle({ id, active }: { id: string; active: boolean }) {
             await toggleClassSlot(id, next);
           });
         }}
+        aria-label={`${label} ativa`}
         className="size-4 accent-primary"
       />
       Ativa

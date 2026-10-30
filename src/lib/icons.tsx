@@ -8,9 +8,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
-  siApplemusic, siFacebook, siGmail, siGooglecalendar, siGooglemaps, siInstagram, siMedium,
+  siApplemusic, siFacebook, siGmail, siGooglecalendar, siGooglemaps, siInstagram,
   siPatreon, siPinterest, siSoundcloud, siSpotify, siSubstack, siTelegram, siThreads,
-  siTiktok, siWaze, siWhatsapp, siX, siYoutube, siZoom,
+  siTiktok, siWaze, siWhatsapp, siX, siYoutube,
   type SimpleIcon,
 } from "simple-icons";
 
@@ -36,9 +36,7 @@ export const ICONS = {
   "brand:googlemaps": { kind: "brand", label: "Google Maps", icon: siGooglemaps },
   "brand:waze": { kind: "brand", label: "Waze", icon: siWaze },
   "brand:googlecalendar": { kind: "brand", label: "Google Agenda", icon: siGooglecalendar },
-  "brand:zoom": { kind: "brand", label: "Zoom", icon: siZoom },
   "brand:substack": { kind: "brand", label: "Substack", icon: siSubstack },
-  "brand:medium": { kind: "brand", label: "Medium", icon: siMedium },
   "brand:patreon": { kind: "brand", label: "Patreon", icon: siPatreon },
 
   leaf: { kind: "lucide", label: "Folha", icon: Leaf },

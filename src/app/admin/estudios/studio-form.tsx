@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "@/components/admin/use-form-action";
 import { Field, FormMessage } from "@/components/admin/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,12 +26,12 @@ export function StudioForm({
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   defaultValues?: StudioFormValues;
 }) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const { state, pending, formProps } = useFormAction(action, {});
   const e = state.fieldErrors ?? {};
   const v = defaultValues;
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form {...formProps} className="flex flex-col gap-5">
       <FormMessage message={state.message} />
       <Field label="Nome" htmlFor="name" error={e.name}>
         <Input id="name" name="name" defaultValue={v?.name} required maxLength={80} />

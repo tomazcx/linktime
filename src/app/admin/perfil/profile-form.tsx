@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useFormAction } from "@/components/admin/use-form-action";
+import { useState } from "react";
 import { Field, FormMessage } from "@/components/admin/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,12 +14,12 @@ export function ProfileForm({
 }: {
   defaultValues: { displayName: string; slug: string; bio: string | null; avatarUrl: string | null };
 }) {
-  const [state, formAction, pending] = useActionState<FormState, FormData>(updateProfile, {});
+  const { state, pending, formProps } = useFormAction<FormState>(updateProfile, {});
   const [bio, setBio] = useState(defaultValues.bio ?? "");
   const e = state.fieldErrors ?? {};
 
   return (
-    <form action={formAction} className="flex flex-col gap-5">
+    <form {...formProps} className="flex flex-col gap-5">
       {state.ok ? (
         <p role="status" className="rounded-md bg-primary/10 px-3 py-2 text-sm">
           {state.message}

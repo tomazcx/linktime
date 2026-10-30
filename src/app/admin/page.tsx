@@ -48,7 +48,7 @@ async function AdminHome() {
       <ul className="grid grid-cols-3 gap-3">
         {cards.map((c) => (
           <li key={c.href}>
-            <Link href={c.href} className="flex flex-col gap-1 rounded-lg border p-4 hover:bg-muted/50">
+            <Link href={c.href} className="flex h-full flex-col gap-1 rounded-lg border p-4 hover:bg-muted/50">
               <span className="text-2xl font-semibold tabular-nums">{c.n}</span>
               <span className="text-xs text-muted-foreground">{c.label}</span>
             </Link>
