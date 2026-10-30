@@ -134,7 +134,7 @@ Regras:
 3. `CHANGED` substitui os campos da ocorrência naquela data (pode mudar horário, estúdio, título).
 4. `EXTRA` adiciona uma ocorrência avulsa.
 5. `Blackout` cancela **apenas ocorrências recorrentes** no período (filtrando por `studioId` se definido).
-6. **`EXTRA` sempre aparece, mesmo dentro de um `Blackout`.**
+6. **`EXTRA` sempre aparece, mesmo dentro de um `Blackout`.** O mesmo vale para `CHANGED`: as duas são intenção explícita da professora. O bloqueio por estúdio considera o estúdio efetivo da aula.
 7. Link de agendamento: `exception.bookingUrlOverride ?? slot.bookingUrlOverride ?? studio.bookingUrl`.
 8. Ordenação por data e horário. Dias sem nenhuma ocorrência são omitidos.
 
@@ -208,7 +208,7 @@ Cada fase é deployável e útil sozinha.
 
 ### Fase 1: Página pública + admin de conteúdo
 **Ela já consegue divulgar o link na bio.**
-- [ ] `resolveSchedule` com TDD (Vitest), cobrindo todas as regras da seção 4
+- [x] `resolveSchedule` com TDD (Vitest), cobrindo todas as regras da seção 4
 - [ ] Página `/[slug]`: cabeçalho, sociais, horários, links (tema com um preset fixo)
 - [ ] Admin: Estúdios, Grade fixa, Links (ícones + ordenação), Perfil
 - [ ] Revalidação sob demanda + por tempo
