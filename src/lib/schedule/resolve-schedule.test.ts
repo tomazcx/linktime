@@ -71,6 +71,7 @@ function run(input: {
   blackouts?: BlackoutInput[];
   now?: Date;
   days?: number;
+  includeBlackedOut?: boolean;
 }) {
   return resolveSchedule({
     studios,
@@ -80,6 +81,7 @@ function run(input: {
     now: input.now ?? MONDAY_NOON_SP,
     days: input.days ?? 7,
     timezone: TZ,
+    includeBlackedOut: input.includeBlackedOut,
   });
 }
 
@@ -360,6 +362,16 @@ describe("resolveSchedule", () => {
       expect(days[0].occurrences[0]).toMatchObject({ kind: "CHANGED", startTime: "10:00" });
     });
 
+    it("alteração sem campos mudados fura o bloqueio sem marcar a aula como alterada", () => {
+      const { days } = run({
+        slots: [slot({ id: "seg", weekday: 1 })],
+        exceptions: [exception({ id: "e1", classSlotId: "seg", date: "2026-11-02", type: "CHANGED" })],
+        blackouts: [blackout({ id: "b1", startDate: "2026-11-01", endDate: "2026-11-30" })],
+        days: 1,
+      });
+      expect(days[0].occurrences[0]).toMatchObject({ kind: "REGULAR", status: "SCHEDULED", exceptionId: "e1" });
+    });
+
     it("só devolve bloqueios que tocam a janela", () => {
       const { blackouts } = run({
         blackouts: [
@@ -369,6 +381,43 @@ describe("resolveSchedule", () => {
         ],
       });
       expect(blackouts.map((b) => b.id)).toEqual(["dentro"]);
+    });
+  });
+
+  describe("visão do admin (includeBlackedOut)", () => {
+    it("mantém as aulas escondidas pelo bloqueio, marcadas com o bloqueio", () => {
+      const { days } = run({
+        slots: [slot({ id: "seg", weekday: 1 })],
+        blackouts: [blackout({ id: "b1", startDate: "2026-11-02", endDate: "2026-11-02", reason: "Férias" })],
+        days: 1,
+        includeBlackedOut: true,
+      });
+      expect(days[0].occurrences[0]).toMatchObject({
+        slotId: "seg",
+        status: "BLACKED_OUT",
+        blackoutId: "b1",
+        cancelReason: "Férias",
+      });
+    });
+
+    it("cancelamento explícito dentro do bloqueio continua CANCELED", () => {
+      const { days } = run({
+        slots: [slot({ id: "seg", weekday: 1 })],
+        exceptions: [exception({ id: "e1", classSlotId: "seg", date: "2026-11-02", type: "CANCELED", reason: "Doente" })],
+        blackouts: [blackout({ id: "b1", startDate: "2026-11-02", endDate: "2026-11-02" })],
+        days: 1,
+        includeBlackedOut: true,
+      });
+      expect(days[0].occurrences[0]).toMatchObject({ status: "CANCELED", cancelReason: "Doente", exceptionId: "e1" });
+    });
+
+    it("sem a opção, nada muda para a página pública", () => {
+      const { days } = run({
+        slots: [slot({ id: "seg", weekday: 1 })],
+        blackouts: [blackout({ id: "b1", startDate: "2026-11-02", endDate: "2026-11-02" })],
+        days: 1,
+      });
+      expect(days).toEqual([]);
     });
   });
 });

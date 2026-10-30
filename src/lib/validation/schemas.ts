@@ -19,9 +19,9 @@ export const studioSchema = z.object({
   notes: optionalText(500),
 });
 
-export const classSlotSchema = z.object({
+// Campos de uma aula, compartilhados por grade fixa, alteração pontual e aula extra.
+const classFields = {
   studioId: z.uuid("Escolha um estúdio"),
-  weekday: z.coerce.number().int().min(0).max(6),
   startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Horário inválido"),
   durationMin: z.coerce
     .number({ error: "Informe a duração" })
@@ -29,11 +29,55 @@ export const classSlotSchema = z.object({
     .min(5, "Mínimo 5 minutos")
     .max(600, "Máximo 10 horas"),
   title: requiredText(80),
-  level: optionalText(40),
   notes: optionalText(300),
   bookingUrlOverride: optionalUrl,
+};
+
+export const classSlotSchema = z.object({
+  ...classFields,
+  weekday: z.coerce.number().int().min(0).max(6),
+  level: optionalText(40),
   active: checkbox,
 });
+
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida")
+  .refine((v) => !Number.isNaN(Date.parse(`${v}T00:00:00Z`)), "Data inválida");
+
+/** Identifica uma ocorrência da grade: aula fixa + data. */
+export const occurrenceRefSchema = z.object({
+  slotId: z.uuid(),
+  date: isoDate,
+});
+
+export const cancelOccurrenceSchema = z.object({
+  reason: optionalText(120),
+});
+
+export const changeOccurrenceSchema = z.object(classFields);
+
+export const extraClassSchema = z.object({
+  ...classFields,
+  date: isoDate,
+});
+
+export const blackoutSchema = z
+  .object({
+    startDate: isoDate,
+    endDate: isoDate,
+    reason: optionalText(120),
+    studioId: z
+      .string()
+      .transform((v) => (v === "" ? null : v))
+      .pipe(z.uuid().nullable())
+      .nullable()
+      .default(null),
+  })
+  .refine((b) => b.startDate <= b.endDate, {
+    path: ["endDate"],
+    message: "O fim precisa ser no mesmo dia ou depois do início",
+  });
 
 const linkUrl = z
   .string()

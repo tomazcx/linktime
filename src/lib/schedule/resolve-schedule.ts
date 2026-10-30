@@ -58,8 +58,10 @@ export type Occurrence = {
   studio: StudioInput;
   bookingUrl: string;
   kind: "REGULAR" | "CHANGED" | "EXTRA";
-  status: "SCHEDULED" | "CANCELED";
+  /** BLACKED_OUT só aparece com `includeBlackedOut` (visão do admin). */
+  status: "SCHEDULED" | "CANCELED" | "BLACKED_OUT";
   cancelReason: string | null;
+  blackoutId: string | null;
 };
 
 export type DaySchedule = {
@@ -76,6 +78,8 @@ export type ResolveScheduleInput = {
   now: Date;
   days: number;
   timezone: string;
+  /** Mantém (marcadas) as aulas que o bloqueio esconderia. Para o admin. */
+  includeBlackedOut?: boolean;
 };
 
 export type ResolvedSchedule = {
@@ -95,7 +99,7 @@ export type ResolvedSchedule = {
  * - Link de agendamento: exceção → slot → estúdio.
  */
 export function resolveSchedule(input: ResolveScheduleInput): ResolvedSchedule {
-  const { studios, slots, exceptions, blackouts, now, days, timezone } = input;
+  const { studios, slots, exceptions, blackouts, now, days, timezone, includeBlackedOut = false } = input;
 
   const firstDate = toLocalDate(now, timezone);
   const lastDate = addDays(firstDate, days - 1);
@@ -107,8 +111,8 @@ export function resolveSchedule(input: ResolveScheduleInput): ResolvedSchedule {
   }
 
   const windowBlackouts = blackouts.filter((b) => b.startDate <= lastDate && b.endDate >= firstDate);
-  const isBlackedOut = (date: string, studioId: string) =>
-    windowBlackouts.some(
+  const blackoutFor = (date: string, studioId: string) =>
+    windowBlackouts.find(
       (b) => b.startDate <= date && date <= b.endDate && (b.studioId === null || b.studioId === studioId),
     );
 
@@ -127,9 +131,11 @@ export function resolveSchedule(input: ResolveScheduleInput): ResolvedSchedule {
 
       const studio = studioById.get(changed?.studioId ?? slot.studioId);
       if (!studio) continue;
-      if (!changed && isBlackedOut(date, studio.id)) continue;
-
       const canceled = exception?.type === "CANCELED" ? exception : null;
+      const blackedOut = !changed ? blackoutFor(date, studio.id) : undefined;
+      if (blackedOut && !includeBlackedOut) continue;
+      // Cancelamento explícito prevalece sobre o bloqueio na visão do admin.
+      const status = canceled ? "CANCELED" : blackedOut ? "BLACKED_OUT" : "SCHEDULED";
 
       occurrences.push({
         key: `${slot.id}|${date}`,
@@ -143,9 +149,10 @@ export function resolveSchedule(input: ResolveScheduleInput): ResolvedSchedule {
         notes: changed?.notes ?? slot.notes,
         studio,
         bookingUrl: changed?.bookingUrlOverride ?? slot.bookingUrlOverride ?? studio.bookingUrl,
-        kind: changed ? "CHANGED" : "REGULAR",
-        status: canceled ? "CANCELED" : "SCHEDULED",
-        cancelReason: canceled?.reason ?? null,
+        kind: changed && hasOverrides(changed) ? "CHANGED" : "REGULAR",
+        status,
+        cancelReason: canceled ? canceled.reason : (blackedOut?.reason ?? null),
+        blackoutId: !canceled && blackedOut ? blackedOut.id : null,
       });
     }
 
@@ -170,6 +177,7 @@ export function resolveSchedule(input: ResolveScheduleInput): ResolvedSchedule {
         kind: "EXTRA",
         status: "SCHEDULED",
         cancelReason: null,
+        blackoutId: null,
       });
     }
 
@@ -180,6 +188,13 @@ export function resolveSchedule(input: ResolveScheduleInput): ResolvedSchedule {
   }
 
   return { days: result, blackouts: windowBlackouts };
+}
+
+/** Alteração vazia só serve para furar um bloqueio; para exibição é aula normal. */
+function hasOverrides(e: ExceptionInput): boolean {
+  return [e.startTime, e.durationMin, e.title, e.studioId, e.notes, e.bookingUrlOverride].some(
+    (v) => v !== null,
+  );
 }
 
 function hhmm(time: string): string {

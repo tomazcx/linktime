@@ -4,13 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const items = [
-  { href: "/admin", label: "Início" },
+const items: { href: string; label: string; match?: string[] }[] = [
+  { href: "/admin", label: "Próximos dias", match: ["/admin/agenda"] },
   { href: "/admin/grade", label: "Grade" },
+  { href: "/admin/ferias", label: "Férias" },
   { href: "/admin/estudios", label: "Estúdios" },
   { href: "/admin/links", label: "Links" },
   { href: "/admin/perfil", label: "Perfil" },
-] as const;
+];
 
 export function AdminNav() {
   return <AdminNavList pathname={usePathname()} />;
@@ -24,7 +25,9 @@ export function AdminNavList({ pathname }: { pathname: string | null }) {
         {items.map((item) => {
           const active =
             pathname !== null &&
-            (item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href));
+            (item.href === "/admin"
+              ? pathname === "/admin" || (item.match ?? []).some((m) => pathname.startsWith(m))
+              : pathname.startsWith(item.href));
           return (
             <li key={item.href}>
               <Link

@@ -8,6 +8,10 @@ describe("formatDayLabel", () => {
     expect(formatDayLabel("2026-11-04", "2026-11-02")).toBe("qua 04/11");
   });
 
+  it("sem hoje, só a data", () => {
+    expect(formatDayLabel("2026-11-02")).toBe("seg 02/11");
+  });
+
   it("formatLongDate", () => {
     expect(formatLongDate("2026-12-20")).toBe("20 de dezembro");
   });

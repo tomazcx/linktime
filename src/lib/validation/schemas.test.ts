@@ -97,3 +97,48 @@ describe("profileSchema", () => {
     expect(profileSchema.safeParse({ displayName: "Ana", slug: "ana", bio: "x".repeat(161) }).success).toBe(false);
   });
 });
+
+import { blackoutSchema, extraClassSchema, occurrenceRefSchema } from "./schemas";
+
+describe("occurrenceRefSchema", () => {
+  it("exige uuid e data válida", () => {
+    expect(
+      occurrenceRefSchema.safeParse({ slotId: "6f1c1a52-6c2b-4c39-9a52-1f0f8e7c2b11", date: "2026-11-02" }).success,
+    ).toBe(true);
+    expect(occurrenceRefSchema.safeParse({ slotId: "x", date: "2026-11-02" }).success).toBe(false);
+    expect(
+      occurrenceRefSchema.safeParse({ slotId: "6f1c1a52-6c2b-4c39-9a52-1f0f8e7c2b11", date: "2026-13-40" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("extraClassSchema", () => {
+  it("aceita aula extra completa", () => {
+    const r = extraClassSchema.parse({
+      date: "2026-11-07",
+      studioId: "6f1c1a52-6c2b-4c39-9a52-1f0f8e7c2b11",
+      startTime: "09:00",
+      durationMin: "90",
+      title: "Yin",
+      notes: "",
+      bookingUrlOverride: "",
+    });
+    expect(r).toMatchObject({ date: "2026-11-07", durationMin: 90, notes: null, bookingUrlOverride: null });
+  });
+});
+
+describe("blackoutSchema", () => {
+  const base = { startDate: "2026-12-20", endDate: "2027-01-05", reason: "", studioId: "" };
+
+  it("estúdio vazio = todos", () => {
+    expect(blackoutSchema.parse(base)).toMatchObject({ studioId: null, reason: null });
+  });
+
+  it("aceita um dia só", () => {
+    expect(blackoutSchema.safeParse({ ...base, endDate: "2026-12-20" }).success).toBe(true);
+  });
+
+  it("rejeita fim antes do início", () => {
+    expect(blackoutSchema.safeParse({ ...base, endDate: "2026-12-19" }).success).toBe(false);
+  });
+});

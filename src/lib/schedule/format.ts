@@ -8,10 +8,11 @@ function utcDate(date: string) {
   return new Date(`${date}T00:00:00Z`);
 }
 
-/** "Hoje · seg 02/11", "Amanhã · ter 03/11", "qua 04/11" */
-export function formatDayLabel(date: string, today: string): string {
+/** "Hoje · seg 02/11", "Amanhã · ter 03/11", "qua 04/11". Sem `today`, só a data. */
+export function formatDayLabel(date: string, today?: string): string {
   const d = utcDate(date);
   const base = `${weekdayShort.format(d).replace(".", "")} ${dayMonth.format(d)}`;
+  if (!today) return base;
   if (date === today) return `Hoje · ${base}`;
   if (date === addDays(today, 1)) return `Amanhã · ${base}`;
   return base;

@@ -137,6 +137,8 @@ Regras:
 6. **`EXTRA` sempre aparece, mesmo dentro de um `Blackout`.** O mesmo vale para `CHANGED`: as duas são intenção explícita da professora. O bloqueio por estúdio considera o estúdio efetivo da aula.
 7. Link de agendamento: `exception.bookingUrlOverride ?? slot.bookingUrlOverride ?? studio.bookingUrl`.
 8. Ordenação por data e horário. Dias sem nenhuma ocorrência são omitidos.
+9. `CHANGED` guarda só os campos que diferem da aula fixa. Alteração sem diferença volta ao normal, exceto dentro de um bloqueio: aí vira uma alteração vazia, que faz a aula aparecer ("dar esta aula mesmo assim") e é exibida como aula normal.
+10. Visão do admin (`includeBlackedOut`): aulas escondidas por bloqueio aparecem com status `BLACKED_OUT`; cancelamento explícito prevalece.
 
 Casos de teste obrigatórios: virada de dia no fuso, CHANGED que muda de estúdio, blackout parcial por estúdio, EXTRA dentro de blackout, slot inativo, exceção de slot inexistente/inativo, intervalo cruzando mês/ano.
 
@@ -179,9 +181,9 @@ Mobile-first, Server Actions, com revalidação da página pública a cada save.
 
 | Aba | Funções |
 |---|---|
-| **Próximos dias** | Lista dos próximos 14 dias igual à pública. Menu `⋯` por aula: Cancelar (motivo opcional), Alterar esta aula, Desfazer. Botão "+ Aula extra" |
+| **Próximos dias** (tela inicial do painel) | Próximos 14 dias, inclusive aulas escondidas por férias. Por aula: Cancelar (motivo opcional), Alterar esta aula, Desfazer / Voltar ao normal; durante férias, "Dar esta aula mesmo assim". "+ Aula extra" geral e por dia |
 | **Grade fixa** | CRUD de `ClassSlot`, toggle ativo/inativo |
-| **Férias / bloqueios** | CRUD de `Blackout` (período, motivo, estúdio opcional) |
+| **Férias** | CRUD de `Blackout` (período, motivo, estúdio opcional) |
 | **Estúdios** | CRUD de `Studio` |
 | **Links** | CRUD, arrastar para reordenar, seletor de ícones com busca, destaque, janela de exibição |
 | **Aparência** | Editor de tema livre: presets, cores, gradiente, estilo/raio do botão, fontes. Aviso de contraste (WCAG) que não bloqueia o save. **Preview ao vivo** |
@@ -216,8 +218,8 @@ Cada fase é deployável e útil sozinha.
 
 ### Fase 2: Operação do dia a dia
 **Ela mantém tudo atualizado sozinha.**
-- [ ] Aba "Próximos dias": cancelar, alterar, aula extra, desfazer
-- [ ] Bloqueios de férias (admin + aviso na página pública)
+- [x] Aba "Próximos dias": cancelar, alterar, aula extra, desfazer
+- [x] Bloqueios de férias (admin + aviso na página pública)
 - [x] Filtro por estúdio na página pública (adiantado na Fase 1)
 
 ### Fase 3: Personalização + métricas
