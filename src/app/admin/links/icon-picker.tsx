@@ -4,7 +4,6 @@ import { Ban } from "lucide-react";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Icon, ICON_KEYS, ICONS } from "@/lib/icons";
-import { cn } from "@/lib/utils";
 
 const normalize = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
