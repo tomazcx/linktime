@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Painel · Linktime" };
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4">
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-4 has-data-wide:lg:max-w-6xl">
       <header className="flex items-center justify-between gap-4">
         <span className="font-semibold">Linktime</span>
         <Suspense>

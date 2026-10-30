@@ -114,7 +114,7 @@ Theme {
 }
 ```
 
-Presets ("Areia", "Sálvia", "Noite", "Terracota"…) são apenas valores iniciais deste objeto. O tema é aplicado como variáveis CSS (`--bg`, `--fg`, `--accent`, `--button-bg`…).
+Presets (Areia, Sálvia, Terracota, Lavanda, Oceano, Noite) são apenas valores iniciais deste objeto, e todos passam no contraste AA (há teste). Fontes: 11 do Google Fonts (`src/lib/font-options.ts`); só as do tema padrão são pré-carregadas. O tema é aplicado como variáveis CSS (`--bg`, `--fg`, `--accent`, `--button-bg`…).
 
 ---
 
@@ -147,8 +147,8 @@ Casos de teste obrigatórios: virada de dia no fuso, CHANGED que muda de estúdi
 - `SOCIAL` aparece como fileira de ícones. `BUTTON` aparece como botão, e os `highlighted` vêm antes dos demais.
 
 ### Cliques
-- Links e botões "Agendar" passam por `/r/[type]/[id]`, que registra um `ClickEvent` e devolve um 302 para o destino.
-- Ignora bots/previews por user-agent (WhatsApp, Instagram, Facebook, Telegram, crawlers).
+- Links e botões "Agendar" passam por `/r/l/<link>`, `/r/s/<aula fixa>?d=<data>` ou `/r/x/<aula extra>`, que registram um `ClickEvent` e devolvem um 302. O destino é sempre calculado no servidor a partir do banco (nunca vem da URL), então não há redirecionamento aberto.
+- Ignora bots/prévias por user-agent (WhatsApp, Facebook, Telegram, crawlers, curl). O navegador interno do Instagram conta, porque é gente de verdade.
 - Sem cookies nem dados pessoais.
 
 ---
@@ -224,9 +224,9 @@ Cada fase é deployável e útil sozinha.
 
 ### Fase 3: Personalização + métricas
 **A página fica com a cara dela, e ela vê resultados.**
-- [ ] Editor de tema livre com presets, aviso de contraste e preview ao vivo
-- [ ] Redirect `/r/[type]/[id]` + `ClickEvent` + filtro de bots
-- [ ] Dashboard de métricas
+- [x] Editor de tema livre com presets, aviso de contraste e preview ao vivo
+- [x] Redirect `/r/[type]/[id]` + `ClickEvent` + filtro de bots
+- [x] Dashboard de métricas
 
 ### Fase 4: Produção
 **A página vai ao ar.**

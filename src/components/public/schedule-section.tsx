@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MapPin } from "lucide-react";
+import { classClickHref } from "@/lib/clicks";
 import type { PublicPage } from "@/lib/data/public-page";
 import type { Occurrence } from "@/lib/schedule/resolve-schedule";
 import { formatDayLabel, formatLongDate } from "@/lib/schedule/format";
@@ -151,7 +152,7 @@ function ClassCard({
           <>
             {o.notes && <p className="text-xs opacity-80">{o.notes}</p>}
             <a
-              href={o.bookingUrl}
+              href={classClickHref(o)}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Agendar ${o.title} às ${o.startTime} no ${o.studio.name}`}

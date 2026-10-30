@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FONT_KEYS } from "./font-options";
 
 const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
@@ -20,8 +21,8 @@ export const themeSchema = z.object({
     radius: z.enum(["square", "rounded", "pill"]),
   }),
   accentColor: hexColor,
-  fontHeading: z.string(),
-  fontBody: z.string(),
+  fontHeading: z.enum(FONT_KEYS),
+  fontBody: z.enum(FONT_KEYS),
 });
 
 export type Theme = z.infer<typeof themeSchema>;

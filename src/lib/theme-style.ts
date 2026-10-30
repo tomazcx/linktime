@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { fontFamilyVar } from "@/lib/fonts";
+import { fontFamilyVar } from "@/lib/font-options";
 import type { Theme } from "@/lib/theme";
 
 const radius = { square: "0.25rem", rounded: "0.75rem", pill: "9999px" } as const;

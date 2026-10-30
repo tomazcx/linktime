@@ -1,3 +1,4 @@
+import { linkClickHref } from "@/lib/clicks";
 import { Icon } from "@/lib/icons";
 import type { PublicPage } from "@/lib/data/public-page";
 
@@ -8,7 +9,7 @@ export function SocialRow({ links }: { links: PublicPage["links"]["social"] }) {
       {links.map((l) => (
         <a
           key={l.id}
-          href={l.url}
+          href={linkClickHref(l.id)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={l.label}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 const items: { href: string; label: string; match?: string[] }[] = [
@@ -10,11 +11,25 @@ const items: { href: string; label: string; match?: string[] }[] = [
   { href: "/admin/ferias", label: "Férias" },
   { href: "/admin/estudios", label: "Estúdios" },
   { href: "/admin/links", label: "Links" },
+  { href: "/admin/aparencia", label: "Aparência" },
+  { href: "/admin/metricas", label: "Métricas" },
   { href: "/admin/perfil", label: "Perfil" },
 ];
 
 export function AdminNav() {
-  return <AdminNavList pathname={usePathname()} />;
+  const pathname = usePathname();
+  const ref = useRef<HTMLDivElement>(null);
+  // No celular as abas rolam na horizontal: mantém a aba atual à vista.
+  useEffect(() => {
+    ref.current
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [pathname]);
+  return (
+    <div ref={ref}>
+      <AdminNavList pathname={pathname} />
+    </div>
+  );
 }
 
 /** Sem pathname (fallback do Suspense) renderiza as abas sem marcar a ativa. */
