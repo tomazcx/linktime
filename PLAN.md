@@ -32,7 +32,7 @@ Página estilo Linktree para uma professora de yoga divulgar **horários das aul
 | Ícones | Lucide (gerais) + Simple Icons (marcas), coleção curada de ~60–80 |
 | Forms/validação | Server Actions + `useActionState` + Zod (funciona sem JS; react-hook-form só se algum form exigir) |
 | ORM / DB | Drizzle ORM + PostgreSQL |
-| Auth | Better Auth. **Agora:** e-mail + senha (só para teste, cadastro desabilitado, usuário criado via seed). **Fase 4:** Google OAuth + allowlist via `ADMIN_EMAILS` |
+| Auth | Better Auth. **Agora:** e-mail + senha (só para teste, cadastro desabilitado, usuário criado via seed). **Fase 5:** Google OAuth + allowlist via `ADMIN_EMAILS` |
 | Desenvolvimento | Local: Postgres via Docker Compose, `next dev` |
 | Hospedagem (Fase 4) | Railway: serviço Next (`output: "standalone"`) + Postgres |
 | URL | Local: `localhost:3000/[slug]`. Produção: `linktime.up.railway.app/[slug]` |
@@ -192,7 +192,7 @@ Mobile-first, Server Actions, com revalidação da página pública a cada save.
 
 **Acesso:**
 - **Agora (teste):** login com usuário e senha via Better Auth (`emailAndPassword`, `disableSignUp: true`). O seed cria o usuário admin com as credenciais de `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` e o vincula ao `Profile` via `ProfileMember`. Rotas `/admin/*` protegidas por sessão.
-- **Fase 4:** troca por login com Google. Só e-mails em `ADMIN_EMAILS` entram, e o login por senha é removido. Como a sessão e o `ProfileMember` são os mesmos, o resto do admin não muda.
+- **Fase 5:** troca por login com Google. Só e-mails em `ADMIN_EMAILS` entram, e o login por senha é removido. Como a sessão e o `ProfileMember` são os mesmos, o resto do admin não muda.
 
 ---
 
@@ -232,9 +232,14 @@ Cada fase é deployável e útil sozinha.
 **A página vai ao ar.**
 - [ ] Railway: serviço Next (`output: "standalone"`) + Postgres, variáveis de ambiente, deploy automático da `main`
 - [ ] Migrations e seed rodando no Railway
-- [ ] Google OAuth (Google Cloud Console, callback para a URL do Railway) + allowlist `ADMIN_EMAILS`
-- [ ] Remover login por e-mail + senha
+- [ ] Login continua por e-mail + senha: `SEED_ADMIN_PASSWORD` forte e `BETTER_AUTH_SECRET` próprio de produção
 - [ ] Revisar a revalidação/ISR no container (uma réplica)
+
+### Fase 5: Login com Google
+**Ela entra com a conta Google, sem senha.**
+- [ ] OAuth Client no Google Cloud Console (callback para a URL do Railway)
+- [ ] Better Auth com Google + allowlist `ADMIN_EMAILS` (cadastro só para e-mails da lista, vinculando ao `Profile` via `ProfileMember`)
+- [ ] Remover login por e-mail + senha e as variáveis `SEED_ADMIN_*`
 
 ### Futuro (não planejado)
 - Upload de imagens (Cloudflare R2 / Railway Bucket): avatar, fundo
@@ -257,7 +262,7 @@ DEFAULT_PROFILE_SLUG=
 SEED_ADMIN_EMAIL=admin@linktime.local
 SEED_ADMIN_PASSWORD=
 
-# Fase 4
+# Fase 5
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 ADMIN_EMAILS=ela@gmail.com,voce@gmail.com
