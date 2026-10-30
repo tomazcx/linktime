@@ -12,7 +12,8 @@ docker compose up -d          # Postgres em localhost:5432
 npm install
 npm run db:migrate            # aplica migrations
 npm run db:seed               # cria o perfil e o usuário admin (idempotente)
-npm run dev                   # http://localhost:3000/login
+npm run db:seed:demo          # opcional: estúdios, aulas e links de exemplo
+npm run dev                   # página: http://localhost:3000 · painel: /login
 ```
 
 ## Scripts
@@ -23,5 +24,6 @@ npm run dev                   # http://localhost:3000/login
 | `npm run db:generate` | Gera migration a partir de `src/db/schema` |
 | `npm run db:migrate` | Aplica migrations |
 | `npm run db:seed` | Cria/atualiza perfil + admin a partir do `.env` |
+| `npm run db:seed:demo` | Dados de exemplo (só se o perfil não tiver estúdios) |
 | `npm run db:studio` | Drizzle Studio |
 | `npm run typecheck` / `lint` / `test` | Checagens (as mesmas do CI) |

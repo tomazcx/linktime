@@ -1,0 +1,21 @@
+import type { CSSProperties } from "react";
+import { fontFamilyVar } from "@/lib/fonts";
+import type { Theme } from "@/lib/theme";
+
+const radius = { square: "0.25rem", rounded: "0.75rem", pill: "9999px" } as const;
+
+/** Tema → variáveis CSS consumidas pelos componentes da página pública. */
+export function themeToStyle(theme: Theme): CSSProperties {
+  const bg = theme.background;
+  return {
+    "--lt-bg":
+      bg.type === "solid" ? bg.color : `linear-gradient(${bg.angle}deg, ${bg.from}, ${bg.to})`,
+    "--lt-fg": theme.textColor,
+    "--lt-accent": theme.accentColor,
+    "--lt-button-bg": theme.button.bg,
+    "--lt-button-fg": theme.button.text,
+    "--lt-radius": radius[theme.button.radius],
+    "--lt-font-heading": fontFamilyVar(theme.fontHeading),
+    "--lt-font-body": fontFamilyVar(theme.fontBody),
+  } as CSSProperties;
+}

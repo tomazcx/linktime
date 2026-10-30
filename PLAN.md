@@ -30,7 +30,7 @@ Página estilo Linktree para uma professora de yoga divulgar **horários das aul
 | Framework | Next.js (App Router), TypeScript strict |
 | UI | Tailwind CSS, shadcn/ui (admin), dnd-kit (ordenação) |
 | Ícones | Lucide (gerais) + Simple Icons (marcas), coleção curada de ~60–80 |
-| Forms/validação | react-hook-form + Zod (schemas compartilhados com Server Actions) |
+| Forms/validação | Server Actions + `useActionState` + Zod (funciona sem JS; react-hook-form só se algum form exigir) |
 | ORM / DB | Drizzle ORM + PostgreSQL |
 | Auth | Better Auth. **Agora:** e-mail + senha (só para teste, cadastro desabilitado, usuário criado via seed). **Fase 4:** Google OAuth + allowlist via `ADMIN_EMAILS` |
 | Desenvolvimento | Local: Postgres via Docker Compose, `next dev` |
@@ -169,7 +169,7 @@ Ordem, de cima para baixo:
 
 **Renderização:** estática, com `revalidateTag` ao salvar no admin e revalidação por tempo (≈1h), para "Hoje" e "próximos 7 dias" não envelhecerem.
 
-**Middleware:** se o `Host` bater com algum `Profile.customDomain`, reescreve `/` para `/[slug]` (inativo enquanto não houver domínio).
+**Proxy (`src/proxy.ts`):** `/` reescreve para o perfil de `DEFAULT_PROFILE_SLUG`. Domínio próprio via env `CUSTOM_DOMAINS=dominio.com.br=slug` (inativo enquanto vazio). Quando virar multiusuário, troca a env por lookup em `Profile.customDomain`.
 
 ---
 
@@ -209,16 +209,16 @@ Cada fase é deployável e útil sozinha.
 ### Fase 1: Página pública + admin de conteúdo
 **Ela já consegue divulgar o link na bio.**
 - [x] `resolveSchedule` com TDD (Vitest), cobrindo todas as regras da seção 4
-- [ ] Página `/[slug]`: cabeçalho, sociais, horários, links (tema com um preset fixo)
-- [ ] Admin: Estúdios, Grade fixa, Links (ícones + ordenação), Perfil
-- [ ] Revalidação sob demanda + por tempo
-- [ ] Middleware de domínio customizado (preparado, inativo)
+- [x] Página `/[slug]`: cabeçalho, sociais, horários, links (tema com um preset fixo)
+- [x] Admin: Estúdios, Grade fixa, Links (ícones + ordenação), Perfil
+- [x] Revalidação sob demanda + por tempo
+- [x] Middleware de domínio customizado (preparado, inativo)
 
 ### Fase 2: Operação do dia a dia
 **Ela mantém tudo atualizado sozinha.**
 - [ ] Aba "Próximos dias": cancelar, alterar, aula extra, desfazer
 - [ ] Bloqueios de férias (admin + aviso na página pública)
-- [ ] Filtro por estúdio na página pública
+- [x] Filtro por estúdio na página pública (adiantado na Fase 1)
 
 ### Fase 3: Personalização + métricas
 **A página fica com a cara dela, e ela vê resultados.**

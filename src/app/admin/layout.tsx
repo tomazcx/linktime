@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AdminNav, AdminNavList } from "@/components/admin/admin-nav";
 import { Button } from "@/components/ui/button";
 import { getCurrentAdmin } from "@/lib/session";
 import { logout } from "../login/actions";
@@ -15,6 +16,9 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           <AdminSession />
         </Suspense>
       </header>
+      <Suspense fallback={<AdminNavList pathname={null} />}>
+        <AdminNav />
+      </Suspense>
       <main className="flex-1">{children}</main>
     </div>
   );
@@ -24,7 +28,7 @@ async function AdminSession() {
   const { user } = await getCurrentAdmin();
   return (
     <form action={logout} className="flex items-center gap-3 text-sm">
-      <span className="text-muted-foreground">{user.email}</span>
+      <span className="hidden text-muted-foreground sm:inline">{user.email}</span>
       <Button type="submit" variant="outline" size="sm">
         Sair
       </Button>

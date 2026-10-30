@@ -8,7 +8,7 @@ import { auth } from "@/lib/auth";
 
 export type CurrentAdmin = {
   user: { id: string; name: string; email: string };
-  profile: { id: string; slug: string; displayName: string };
+  profile: { id: string; slug: string; displayName: string; timezone: string };
 };
 
 /** Usuário logado + perfil que ele administra. Redireciona para /login se não houver. */
@@ -18,7 +18,12 @@ export async function getCurrentAdmin(): Promise<CurrentAdmin> {
 
   // Hoje cada usuário administra um perfil; multiusuário escolherá entre vários.
   const [membership] = await db
-    .select({ id: profile.id, slug: profile.slug, displayName: profile.displayName })
+    .select({
+      id: profile.id,
+      slug: profile.slug,
+      displayName: profile.displayName,
+      timezone: profile.timezone,
+    })
     .from(profileMember)
     .innerJoin(profile, eq(profile.id, profileMember.profileId))
     .where(eq(profileMember.userId, session.user.id))
