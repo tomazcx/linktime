@@ -22,6 +22,16 @@ function notFound() {
   });
 }
 
+/** Cabeçalhos do painel: sem cache, sem iframe (clickjacking) e sem vazar o caminho no Referer. */
+function adminHeaders(response: NextResponse) {
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("Referrer-Policy", "no-referrer");
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -35,9 +45,9 @@ export function proxy(request: NextRequest) {
   if (secret && internal) {
     // Checagem otimista: só olha se o cookie existe. A validação real é em getCurrentAdmin().
     if (internal !== "/login" && !getSessionCookie(request)) {
-      return NextResponse.redirect(new URL(`/${secret}/login`, request.url));
+      return adminHeaders(NextResponse.redirect(new URL(`/${secret}/login`, request.url)));
     }
-    return NextResponse.rewrite(new URL(`${internal}${request.nextUrl.search}`, request.url));
+    return adminHeaders(NextResponse.rewrite(new URL(`${internal}${request.nextUrl.search}`, request.url)));
   }
 
   if (pathname === "/") {

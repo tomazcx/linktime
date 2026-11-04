@@ -176,3 +176,16 @@ export const clickEvent = pgTable(
   },
   (t) => [index().on(t.profileId, t.occurredAt), index().on(t.targetType, t.targetId)],
 );
+
+/** Tentativas de login, para limitar força bruta (por IP e por conta). IP guardado como hash. */
+export const loginAttempt = pgTable(
+  "login_attempt",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    ipHash: text().notNull(),
+    email: text().notNull(),
+    success: boolean().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.ipHash, t.createdAt), index().on(t.email, t.createdAt)],
+);

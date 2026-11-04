@@ -193,6 +193,16 @@ Mobile-first, Server Actions, com revalidação da página pública a cada save.
 
 **Acesso:**
 - **Agora (teste):** login com usuário e senha via Better Auth (`emailAndPassword`, `disableSignUp: true`). As credenciais vêm de `ADMIN_EMAIL`/`ADMIN_PASSWORD`: ao subir, o servidor (`instrumentation.ts`) cria ou atualiza o admin, vincula ao `Profile` via `ProfileMember` e derruba sessões antigas se algo mudou. Painel protegido por sessão e escondido em `/<ADMIN_PATH>`.
+- **Proteções do login:**
+  - Sem rota HTTP do Better Auth (`/api/auth` removida). Login, sessão e logout rodam só no servidor, pela server action, atrás do caminho secreto. A Fase 5 reabre só o callback do Google.
+  - Limite de tentativas (`login_attempt` no Postgres, IP guardado como HMAC):
+    - 5 falhas por IP em 15 min;
+    - 20 falhas por IP em 24 h;
+    - 20 falhas na conta em 1 h, vindas de qualquer IP.
+  - Bloqueado, a tela diz quanto tempo falta, inclusive para a senha certa.
+  - Toda falha espera 0,6–1,2 s, e a mensagem de erro é sempre genérica.
+  - Sessão de 7 dias, renovada a cada dia de uso. Cookie `Secure` em produção, `httpOnly` e `SameSite=Lax`.
+  - O painel responde com `no-store`, sem iframe (`frame-ancestors 'none'`), `Referrer-Policy: no-referrer` (o caminho secreto não vaza para sites externos) e `noindex`.
 - **Fase 5:** troca por login com Google. Só e-mails em `ADMIN_EMAILS` entram, e o login por senha é removido. Como a sessão e o `ProfileMember` são os mesmos, o resto do admin não muda.
 
 ---
