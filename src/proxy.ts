@@ -61,5 +61,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Tudo, menos arquivos do Next, API, cliques, mídia e arquivos estáticos.
-  matcher: ["/((?!_next/|api/|r/|media/|favicon.ico|robots.txt).*)"],
+  matcher: ["/((?!_next/|api/|r/|media/|icon.svg|robots.txt).*)"],
 };
