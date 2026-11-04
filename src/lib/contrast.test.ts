@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, themeContrastWarnings } from "./contrast";
+import { contrastRatio, mixHex, themeContrastWarnings } from "./contrast";
 import { defaultTheme, type Theme } from "./theme";
 
 describe("contrastRatio", () => {
@@ -47,5 +47,34 @@ describe("themeContrastWarnings", () => {
       button: { ...defaultTheme.button, style: "outline", bg: "#ffff00", text: "#ffffff" },
     };
     expect(themeContrastWarnings(t).map((w) => w.target)).not.toContain("button");
+  });
+});
+
+describe("mixHex", () => {
+  it("mistura nas pontas e no meio", () => {
+    expect(mixHex("#000000", "#ffffff", 0)).toBe("#000000");
+    expect(mixHex("#000000", "#ffffff", 1)).toBe("#ffffff");
+    expect(mixHex("#000000", "#ffffff", 0.5)).toBe("#808080");
+  });
+});
+
+describe("aviso da luz ambiente", () => {
+  const glowing = (accentColor: string): Theme => ({
+    ...defaultTheme,
+    accentColor,
+    effects: { ...defaultTheme.effects, glow: "aurora" },
+  });
+
+  it("avisa quando o destaque escurece o fundo atrás do texto", () => {
+    expect(themeContrastWarnings(glowing("#1a1a1a")).map((w) => w.target)).toContain("glow");
+  });
+
+  it("não avisa com destaque suave", () => {
+    expect(themeContrastWarnings(glowing("#e9c9a8"))).toEqual([]);
+  });
+
+  it("não avisa sem luz ambiente", () => {
+    const theme = { ...glowing("#1a1a1a"), effects: { ...defaultTheme.effects, glow: "none" as const } };
+    expect(themeContrastWarnings(theme)).toEqual([]);
   });
 });

@@ -126,9 +126,9 @@ function ClassCard({
   return (
     <li
       className={cn(
-        "flex items-center gap-3 rounded-(--lt-card-radius) border border-(--lt-fg)/12 bg-(--lt-fg)/4 py-3.5 pr-3.5 pl-4",
+        "flex items-center gap-3 rounded-(--lt-card-radius) border border-(--lt-card-border) bg-(--lt-card-bg) py-3.5 pr-3.5 pl-4 shadow-(--lt-card-shadow) backdrop-blur-(--lt-card-blur)",
         // Cancelada: borda tracejada e texto riscado, sem baixar o contraste
-        canceled && "border-dashed border-(--lt-fg)/30 bg-transparent",
+        canceled && "border-dashed border-(--lt-fg)/30 bg-transparent shadow-none",
       )}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-1">

@@ -4,13 +4,24 @@ import { useEffect, useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Backdrop } from "@/components/public/backdrop";
+import { OrnamentShape } from "@/components/public/ornament";
 import { PublicPageView } from "@/components/public/public-page-view";
 import { selectClassName } from "@/components/admin/field";
 import { contrastRatio, MIN_CONTRAST, themeContrastWarnings } from "@/lib/contrast";
 import type { PublicPage } from "@/lib/data/public-page";
 import { FONT_KEYS, FONT_OPTIONS, fontFamilyVar } from "@/lib/font-options";
-import type { Theme } from "@/lib/theme";
+import {
+  AVATAR_FRAMES,
+  CARD_STYLES,
+  GLOWS,
+  ORNAMENTS,
+  TEXTURES,
+  type Theme,
+  type ThemeEffects,
+} from "@/lib/theme";
 import { THEME_PRESETS } from "@/lib/theme-presets";
+import { themeToStyle } from "@/lib/theme-style";
 import { cn } from "@/lib/utils";
 import { saveTheme } from "./actions";
 
@@ -45,6 +56,10 @@ export function ThemeEditor({ page, fontClassName }: { page: PublicPage; fontCla
   function updateButton(patch: Partial<Theme["button"]>) {
     update({ button: { ...theme.button, ...patch } });
   }
+  function updateEffects(patch: Partial<ThemeEffects>) {
+    update({ effects: { ...theme.effects, ...patch } });
+  }
+  const withEffects = (patch: Partial<ThemeEffects>): Theme => ({ ...theme, effects: { ...theme.effects, ...patch } });
 
   function save() {
     startTransition(async () => {
@@ -60,7 +75,7 @@ export function ThemeEditor({ page, fontClassName }: { page: PublicPage; fontCla
     <div data-wide className={cn(fontClassName, "grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]")}>
       <div className="flex flex-col gap-8">
         <Section title="Comece por um tema pronto">
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-5">
             {THEME_PRESETS.map((p) => (
               <button
                 key={p.key}
@@ -69,22 +84,119 @@ export function ThemeEditor({ page, fontClassName }: { page: PublicPage; fontCla
                 aria-pressed={sameTheme(theme, p.theme)}
                 className="flex flex-col items-center gap-1.5 rounded-lg border p-2 text-xs hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-muted"
               >
-                <span
-                  aria-hidden
-                  className="flex h-10 w-full items-end justify-center rounded-md p-1.5"
-                  style={{
-                    background:
-                      p.theme.background.type === "solid"
-                        ? p.theme.background.color
-                        : `linear-gradient(${p.theme.background.angle}deg, ${p.theme.background.from}, ${p.theme.background.to})`,
-                  }}
-                >
-                  <span className="h-2.5 w-3/4 rounded-full" style={{ background: p.theme.button.bg }} />
-                </span>
+                <ThemeSwatch theme={p.theme} className="h-14 w-full rounded-md">
+                  <span className="absolute inset-x-0 bottom-2 flex justify-center">
+                    <span className="h-2.5 w-3/4 rounded-full" style={{ background: p.theme.button.bg }} />
+                  </span>
+                </ThemeSwatch>
                 {p.label}
               </button>
             ))}
           </div>
+        </Section>
+
+        <Section
+          title="Efeitos"
+          description="Detalhes que dão clima à página. Os movimentos são lentos e desligam sozinhos para quem pede menos animação no celular."
+        >
+          <TileChoice
+            legend="Textura do fundo"
+            value={theme.effects.texture}
+            onChange={(texture) => updateEffects({ texture })}
+            options={TEXTURES.map((t) => ({
+              value: t,
+              label: TEXTURE_LABELS[t],
+              preview: (
+                <ThemeSwatch theme={withEffects({ texture: t, textureStrength: "high", glow: "none" })} className="h-12 w-full rounded-md" />
+              ),
+            }))}
+          />
+          {theme.effects.texture !== "none" && (
+            <Segmented
+              legend="Intensidade da textura"
+              value={theme.effects.textureStrength}
+              options={[
+                ["low", "Sutil"],
+                ["medium", "Média"],
+                ["high", "Marcante"],
+              ]}
+              onChange={(textureStrength) => updateEffects({ textureStrength })}
+            />
+          )}
+
+          <TileChoice
+            legend="Luz ambiente"
+            value={theme.effects.glow}
+            onChange={(glow) => updateEffects({ glow })}
+            options={GLOWS.map((g) => ({
+              value: g,
+              label: GLOW_LABELS[g],
+              preview: <ThemeSwatch theme={withEffects({ glow: g, texture: "none" })} className="h-12 w-full rounded-md" />,
+            }))}
+          />
+
+          <TileChoice
+            legend="Formato da foto"
+            value={theme.effects.avatarFrame}
+            onChange={(avatarFrame) => updateEffects({ avatarFrame })}
+            options={AVATAR_FRAMES.map((f) => ({
+              value: f,
+              label: FRAME_LABELS[f],
+              preview: (
+                <span className="flex h-12 items-center justify-center" style={themeToStyle(theme)}>
+                  <FrameMini frame={f} />
+                </span>
+              ),
+            }))}
+          />
+
+          <TileChoice
+            legend="Ornamento"
+            hint="Um pequeno desenho entre o seu perfil e as aulas."
+            value={theme.effects.ornament}
+            onChange={(ornament) => updateEffects({ ornament })}
+            options={ORNAMENTS.map((o) => ({
+              value: o,
+              label: ORNAMENT_LABELS[o],
+              preview: (
+                <ThemeSwatch theme={withEffects({ texture: "none", glow: "none" })} className="flex h-12 w-full items-center justify-center rounded-md text-(--lt-accent)">
+                  {o === "none" ? <span className="text-(--lt-fg) opacity-50">—</span> : <OrnamentShape ornament={o} />}
+                </ThemeSwatch>
+              ),
+            }))}
+          />
+
+          <TileChoice
+            legend="Cartões das aulas"
+            value={theme.effects.cards}
+            onChange={(cards) => updateEffects({ cards })}
+            options={CARD_STYLES.map((c) => ({
+              value: c,
+              label: CARD_LABELS[c],
+              preview: (
+                <ThemeSwatch theme={withEffects({ cards: c, glow: c === "glass" ? "aurora" : "none" })} className="flex h-12 w-full items-center justify-center rounded-md px-2">
+                  <span className="flex h-6 w-full items-center gap-1 rounded-md border border-(--lt-card-border) bg-(--lt-card-bg) px-1.5 shadow-(--lt-card-shadow) backdrop-blur-(--lt-card-blur)">
+                    <span className="h-1.5 w-1/2 rounded-full bg-(--lt-fg) opacity-60" />
+                    <span className="ml-auto h-3 w-5 rounded-full bg-(--lt-button-bg)" />
+                  </span>
+                </ThemeSwatch>
+              ),
+            }))}
+          />
+
+          <Segmented
+            legend="Movimento"
+            value={theme.effects.motion}
+            options={[
+              ["none", "Nenhum"],
+              ["gentle", "Entrada suave"],
+              ["breathe", "Respiração"],
+            ]}
+            onChange={(motion) => updateEffects({ motion })}
+          />
+          <p className="-mt-2 text-xs text-muted-foreground">
+            {MOTION_HINTS[theme.effects.motion]}
+          </p>
         </Section>
 
         <Section title="Fundo">
@@ -227,12 +339,159 @@ export function ThemeEditor({ page, fontClassName }: { page: PublicPage; fontCla
           <div className="mx-auto h-[34dvh] w-full max-w-[380px] overflow-y-auto rounded-[1.5rem] border-[5px] border-foreground/90 shadow-xl lg:h-[calc(100dvh-6rem)] lg:rounded-[2rem] lg:border-[6px]">
             {/* inert: a prévia não é clicável nem focável (e não conta cliques) */}
             <div inert className="flex min-h-full">
-              <PublicPageView page={{ ...page, profile: { ...page.profile, theme } }} fontClassName={fontClassName} />
+              {/* key: trocar o movimento reprisa a entrada na prévia */}
+              <PublicPageView
+                key={theme.effects.motion}
+                page={{ ...page, profile: { ...page.profile, theme } }}
+                fontClassName={fontClassName}
+              />
             </div>
           </div>
         </div>
       </aside>
     </div>
+  );
+}
+
+const TEXTURE_LABELS: Record<ThemeEffects["texture"], string> = {
+  none: "Nenhuma",
+  paper: "Papel",
+  dots: "Pontilhado",
+  waves: "Ondas",
+  leaves: "Folhas",
+  ripples: "Círculos zen",
+};
+
+const GLOW_LABELS: Record<ThemeEffects["glow"], string> = {
+  none: "Nenhuma",
+  aurora: "Aurora",
+  sunrise: "Nascer do sol",
+  halo: "Halo",
+  mist: "Névoa",
+};
+
+const FRAME_LABELS: Record<ThemeEffects["avatarFrame"], string> = {
+  circle: "Círculo",
+  ring: "Anel",
+  halo: "Halo",
+  arch: "Arco",
+  organic: "Orgânico",
+};
+
+const ORNAMENT_LABELS: Record<ThemeEffects["ornament"], string> = {
+  none: "Nenhum",
+  lotus: "Lótus",
+  leaf: "Ramo",
+  moon: "Luas",
+  sun: "Sol",
+  wave: "Onda",
+  sparkle: "Brilho",
+};
+
+const CARD_LABELS: Record<ThemeEffects["cards"], string> = {
+  soft: "Suave",
+  glass: "Vidro",
+  paper: "Papel",
+  outline: "Contorno",
+};
+
+const MOTION_HINTS: Record<ThemeEffects["motion"], string> = {
+  none: "A página aparece parada, sem animações.",
+  gentle: "Os blocos surgem devagar, um depois do outro, ao abrir a página.",
+  breathe: "Entrada suave, e a luz e a foto pulsam lentamente, no ritmo de uma respiração.",
+};
+
+/** Miniatura do fundo do tema (cor, textura e luz), para os seletores. */
+function ThemeSwatch({
+  theme,
+  className,
+  children,
+}: {
+  theme: Theme;
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const style = themeToStyle(theme);
+  return (
+    <span
+      aria-hidden
+      style={style}
+      className={cn("relative isolate block overflow-hidden [background:var(--lt-bg)]", className)}
+    >
+      <Backdrop theme={{ ...theme, effects: { ...theme.effects, motion: "none" } }} compact />
+      {children}
+    </span>
+  );
+}
+
+function FrameMini({ frame }: { frame: ThemeEffects["avatarFrame"] }) {
+  const fill = "bg-(--lt-button-bg)";
+  switch (frame) {
+    case "circle":
+      return <span className={cn("size-8 rounded-full", fill)} />;
+    case "ring":
+      return (
+        <span className="rounded-full border-2 border-(--lt-accent) p-0.5">
+          <span className={cn("block size-7 rounded-full", fill)} />
+        </span>
+      );
+    case "halo":
+      return (
+        <span className="relative">
+          <span className="absolute -inset-2 rounded-full bg-(--lt-accent)/45 blur-md" />
+          <span className={cn("relative block size-8 rounded-full", fill)} />
+        </span>
+      );
+    case "arch":
+      return (
+        <span className="rounded-t-full rounded-b-[0.6rem] border border-(--lt-accent) p-0.5">
+          <span className={cn("block h-9 w-7 rounded-t-full rounded-b-[0.5rem]", fill)} />
+        </span>
+      );
+    case "organic":
+      return <span className={cn("size-9 rounded-[63%_37%_54%_46%/55%_48%_52%_45%]", fill)} />;
+  }
+}
+
+/** Grupo de rádios em blocos com miniatura. */
+function TileChoice<T extends string>({
+  legend,
+  hint,
+  value,
+  options,
+  onChange,
+}: {
+  legend: string;
+  hint?: string;
+  value: T;
+  options: { value: T; label: string; preview: React.ReactNode }[];
+  onChange: (value: T) => void;
+}) {
+  const name = useId();
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+      {hint && <p className="-mt-1 mb-1 text-xs text-muted-foreground">{hint}</p>}
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4">
+        {options.map((o) => (
+          <label
+            key={o.value}
+            className="flex cursor-pointer flex-col gap-1.5 rounded-lg border p-1.5 text-center text-xs hover:bg-muted has-checked:border-foreground has-checked:bg-muted has-checked:font-medium has-focus-visible:ring-2 has-focus-visible:ring-ring"
+          >
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              checked={value === o.value}
+              onChange={() => onChange(o.value)}
+              className="sr-only"
+            />
+            {o.preview}
+            {o.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

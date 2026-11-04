@@ -7,6 +7,7 @@ import { profileTag, slugTag } from "@/lib/cache-tags";
 import { groupVisibleLinks } from "@/lib/links";
 import { addDays, toLocalDate, zonedLocalToUtc } from "@/lib/schedule/dates";
 import { resolveSchedule } from "@/lib/schedule/resolve-schedule";
+import { parseTheme } from "@/lib/theme";
 
 export const PUBLIC_SCHEDULE_DAYS = 7;
 
@@ -72,7 +73,7 @@ export async function getPublicPage(slug: string) {
       displayName: p.displayName,
       bio: p.bio,
       avatarUrl: p.avatarUrl,
-      theme: p.theme,
+      theme: parseTheme(p.theme),
     },
     today,
     studios: studios.map(({ id, name, color }) => ({ id, name, color })),

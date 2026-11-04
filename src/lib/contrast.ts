@@ -1,7 +1,8 @@
-import type { Theme } from "./theme";
+import { baseBackground, type Theme } from "./theme";
+import { GLOW_MAX_MIX } from "./theme-effects";
 
 // WCAG 2.x: https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio
-function luminance(hex: string): number {
+export function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255;
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -17,7 +18,15 @@ export function contrastRatio(a: string, b: string): number {
 /** Mínimo AA para texto normal. */
 export const MIN_CONTRAST = 4.5;
 
-export type ContrastWarning = { target: "text" | "button"; ratio: number; message: string };
+/** Mistura `b` sobre `a` na proporção `t` (0–1). */
+export function mixHex(a: string, b: string, t: number): string {
+  const ch = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return `#${[1, 3, 5]
+    .map((i) => Math.round(ch(a, i) * (1 - t) + ch(b, i) * t).toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
+export type ContrastWarning = { target: "text" | "button" | "glow"; ratio: number; message: string };
 
 /** Avisos (não bloqueiam o save) para combinações difíceis de ler. */
 export function themeContrastWarnings(theme: Theme): ContrastWarning[] {
@@ -41,6 +50,21 @@ export function themeContrastWarnings(theme: Theme): ContrastWarning[] {
       ratio: button,
       message: "O texto dos botões pode ficar difícil de ler sobre a cor do botão.",
     });
+  }
+
+  // Luz ambiente tinge o fundo com o destaque/botão; confere o pior ponto.
+  if (theme.effects.glow !== "none") {
+    const base = baseBackground(theme);
+    const glow = Math.min(
+      ...[theme.accentColor, theme.button.bg].map((c) => contrastRatio(theme.textColor, mixHex(base, c, GLOW_MAX_MIX))),
+    );
+    if (glow < MIN_CONTRAST && text >= MIN_CONTRAST) {
+      warnings.push({
+        target: "glow",
+        ratio: glow,
+        message: "A luz ambiente deixa o texto mais difícil de ler. Tente uma cor de destaque mais suave.",
+      });
+    }
   }
 
   return warnings;

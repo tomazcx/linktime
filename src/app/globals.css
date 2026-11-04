@@ -4,6 +4,33 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Efeitos da página pública. Sempre usados com motion-safe: */
+@theme {
+  --animate-lt-rise: lt-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-lt-drift: lt-drift 18s ease-in-out infinite alternate;
+  --animate-lt-breathe: lt-breathe 7s ease-in-out infinite;
+  --animate-lt-morph: lt-morph 16s ease-in-out infinite alternate;
+
+  @keyframes lt-rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes lt-drift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(2%, -3%, 0) scale(1.12); }
+  }
+  /* Ritmo de respiração: inspira (expande) e expira (recolhe) */
+  @keyframes lt-breathe {
+    0%, 100% { transform: scale(0.94); opacity: 0.55; }
+    50% { transform: scale(1.08); opacity: 1; }
+  }
+  @keyframes lt-morph {
+    0% { border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%; }
+    50% { border-radius: 42% 58% 40% 60% / 48% 62% 38% 52%; }
+    100% { border-radius: 55% 45% 62% 38% / 40% 52% 48% 60%; }
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

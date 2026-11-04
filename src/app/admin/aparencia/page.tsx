@@ -9,7 +9,7 @@ import { ThemeEditor } from "./theme-editor";
 export default function AppearancePage() {
   return (
     <>
-      <PageHeader title="Aparência" description="Cores, botões e fontes da sua página. A prévia mostra como fica." />
+      <PageHeader title="Aparência" description="Cores, fontes e efeitos da sua página. A prévia mostra como fica." />
       <Suspense fallback={<PageLoading />}>
         <Appearance />
       </Suspense>
