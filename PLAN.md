@@ -240,12 +240,12 @@ Cada fase é deployável e útil sozinha.
 - [x] Dashboard de métricas
 
 ### Fase 4: Produção
-**A página vai ao ar.**
-- [ ] Railway: serviço Next (`output: "standalone"`) + Postgres, variáveis de ambiente, deploy automático da `main`
-- [ ] Migrations e seed rodando no Railway
-- [ ] Login continua por e-mail + senha: `ADMIN_PASSWORD` forte, `ADMIN_PATH` novo e `BETTER_AUTH_SECRET` próprio de produção
-- [ ] Revisar a revalidação/ISR no container (uma réplica)
-- [ ] Variáveis `S3_*` do bucket no serviço Next (referenciar as do Railway Bucket)
+**A página vai ao ar.** No ar em `https://linktime-production-8eeb.up.railway.app/leminski_yoga`.
+- [x] Railway: serviço `linktime` (Railpack, `next start`) + Postgres + Bucket, deploy automático da `main`
+- [x] Migrations no pre-deploy (`npm run db:migrate:prod`, sem drizzle-kit); admin e perfil aplicados ao subir (instrumentation)
+- [x] Login por e-mail + senha com `ADMIN_PASSWORD`, `ADMIN_PATH` e `BETTER_AUTH_SECRET` próprios de produção
+- [x] Variáveis `S3_*` e `DATABASE_URL` por referência (`${{linktime-bucket.*}}`, `${{Postgres.DATABASE_URL}}`)
+- [x] Healthcheck em `/leminski_yoga`, restart em caso de falha, uma réplica (cache do ISR no disco do container)
 
 ### Fase 5: Login com Google
 **Ela entra com a conta Google, sem senha.**
