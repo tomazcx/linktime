@@ -8,11 +8,12 @@ import { classSlot, studio } from "@/db/schema";
 import { requireProfile } from "@/lib/admin";
 import { deleteClassSlot, updateClassSlot } from "../actions";
 import { ClassSlotForm } from "../class-slot-form";
+import { adminHref } from "@/lib/admin-path";
 
 export default function EditClassSlotPage({ params }: PageProps<"/admin/grade/[id]">) {
   return (
     <>
-      <PageHeader title="Editar aula" back={{ href: "/admin/grade", label: "Grade fixa" }} />
+      <PageHeader title="Editar aula" back={{ href: adminHref("/grade"), label: "Grade fixa" }} />
       <Suspense fallback={<PageLoading />}>
         <EditClassSlot params={params} />
       </Suspense>

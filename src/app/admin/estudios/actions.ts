@@ -7,6 +7,7 @@ import { classSlot, studio } from "@/db/schema";
 import { requireProfile, revalidateProfile } from "@/lib/admin";
 import { formDataToObject, invalid, type FormState } from "@/lib/validation/form";
 import { studioSchema } from "@/lib/validation/schemas";
+import { adminHref } from "@/lib/admin-path";
 
 export async function createStudio(_prev: FormState, formData: FormData): Promise<FormState> {
   const profile = await requireProfile();
@@ -15,7 +16,7 @@ export async function createStudio(_prev: FormState, formData: FormData): Promis
 
   await db.insert(studio).values({ ...parsed.data, profileId: profile.id });
   revalidateProfile(profile.id);
-  redirect("/admin/estudios");
+  redirect(adminHref("/estudios"));
 }
 
 export async function updateStudio(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
@@ -31,7 +32,7 @@ export async function updateStudio(id: string, _prev: FormState, formData: FormD
   if (updated.length === 0) return { ok: false, message: "Estúdio não encontrado." };
 
   revalidateProfile(profile.id);
-  redirect("/admin/estudios");
+  redirect(adminHref("/estudios"));
 }
 
 export async function deleteStudio(id: string): Promise<{ message?: string }> {
@@ -48,5 +49,5 @@ export async function deleteStudio(id: string): Promise<{ message?: string }> {
 
   await db.delete(studio).where(and(eq(studio.id, id), eq(studio.profileId, profile.id)));
   revalidateProfile(profile.id);
-  redirect("/admin/estudios");
+  redirect(adminHref("/estudios"));
 }

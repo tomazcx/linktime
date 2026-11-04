@@ -86,15 +86,8 @@ describe("linkSchema", () => {
 });
 
 describe("profileSchema", () => {
-  it("valida slug", () => {
-    const ok = profileSchema.parse({ displayName: "Ana", slug: "Ana-Yoga", bio: "" });
-    expect(ok.slug).toBe("ana-yoga");
-    expect(profileSchema.safeParse({ displayName: "Ana", slug: "a" }).success).toBe(false);
-    expect(profileSchema.safeParse({ displayName: "Ana", slug: "ana yoga" }).success).toBe(false);
-  });
-
   it("bio até 160 caracteres", () => {
-    expect(profileSchema.safeParse({ displayName: "Ana", slug: "ana", bio: "x".repeat(161) }).success).toBe(false);
+    expect(profileSchema.safeParse({ displayName: "Ana", bio: "x".repeat(161) }).success).toBe(false);
   });
 });
 
@@ -140,5 +133,12 @@ describe("blackoutSchema", () => {
 
   it("rejeita fim antes do início", () => {
     expect(blackoutSchema.safeParse({ ...base, endDate: "2026-12-19" }).success).toBe(false);
+  });
+});
+
+describe("profileSchema (endereço fixo)", () => {
+  it("ignora slug enviado pelo formulário", () => {
+    const parsed = profileSchema.parse({ displayName: "Ana", bio: "", slug: "outra" });
+    expect(parsed).toEqual({ displayName: "Ana", bio: null });
   });
 });

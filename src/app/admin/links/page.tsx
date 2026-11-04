@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { link } from "@/db/schema";
 import { requireProfile } from "@/lib/admin";
 import { SortableLinks } from "./sortable-links";
+import { adminHref } from "@/lib/admin-path";
 
 export default function LinksPage() {
   return (
@@ -12,7 +13,7 @@ export default function LinksPage() {
       <PageHeader
         title="Links"
         description="Ícones sociais e botões da sua página."
-        action={{ href: "/admin/links/novo", label: "Novo link" }}
+        action={{ href: adminHref("/links/novo"), label: "Novo link" }}
       />
       <Suspense fallback={<PageLoading />}>
         <LinkList />

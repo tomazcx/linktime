@@ -7,8 +7,8 @@ Página estilo Linktree para uma professora de yoga divulgar **horários das aul
 ## 1. Escopo
 
 ### Dentro
-- Página pública mobile-first em `/[slug]` com cabeçalho, ícones sociais, grade dos próximos 7 dias, links em destaque e demais links.
-- Painel `/admin` para a professora editar tudo sozinha (pelo celular).
+- Página pública mobile-first em `/leminski_yoga` (rota `/[slug]`, endereço fixo enquanto for uma professora só) com cabeçalho, ícones sociais, grade dos próximos 7 dias, links em destaque e demais links.
+- Painel num caminho secreto (`/<ADMIN_PATH>`, definido no `.env`) para a professora editar tudo sozinha (pelo celular).
 - Grade semanal recorrente com exceções (cancelar, alterar, aula extra) e bloqueio de períodos (férias).
 - Agendamento **externo**: botão "Agendar" redireciona para a página do estúdio.
 - Customização livre do visual (com presets como ponto de partida e preview ao vivo).
@@ -35,7 +35,7 @@ Página estilo Linktree para uma professora de yoga divulgar **horários das aul
 | Auth | Better Auth. **Agora:** e-mail + senha (só para teste, cadastro desabilitado, usuário criado via seed). **Fase 5:** Google OAuth + allowlist via `ADMIN_EMAILS` |
 | Desenvolvimento | Local: Postgres via Docker Compose, `next dev` |
 | Hospedagem (Fase 4) | Railway: serviço Next (`output: "standalone"`) + Postgres + Bucket (foto de perfil) |
-| URL | Local: `localhost:3000/[slug]`. Produção: `linktime.up.railway.app/[slug]` |
+| URL | Local: `localhost:3000/leminski_yoga`. Produção: `linktime.up.railway.app/leminski_yoga`. Painel em `/<ADMIN_PATH>` |
 | Testes | Vitest (TDD na lógica de agenda) |
 | CI | GitHub Actions: typecheck, lint, test. Deploy automático da `main` pelo Railway (Fase 4) |
 
@@ -172,7 +172,7 @@ Ordem, de cima para baixo:
 
 **Renderização:** estática, com `revalidateTag` ao salvar no admin e revalidação por tempo (≈1h), para "Hoje" e "próximos 7 dias" não envelhecerem.
 
-**Proxy (`src/proxy.ts`):** `/` reescreve para o perfil de `DEFAULT_PROFILE_SLUG`. Domínio próprio via env `CUSTOM_DOMAINS=dominio.com.br=slug` (inativo enquanto vazio). Quando virar multiusuário, troca a env por lookup em `Profile.customDomain`.
+**Proxy (`src/proxy.ts`):** `/` redireciona para `/leminski_yoga` (constante `PROFILE_SLUG`). `/<ADMIN_PATH>/...` reescreve para as rotas internas `/admin/...` e `/login`; acesso direto a `/admin` e `/login` dá 404. Domínio próprio via env `CUSTOM_DOMAINS=dominio.com.br=slug` (inativo enquanto vazio). Quando virar multiusuário, troca a env por lookup em `Profile.customDomain`.
 
 ---
 
@@ -192,7 +192,7 @@ Mobile-first, Server Actions, com revalidação da página pública a cada save.
 | **Métricas** | Cliques por link e por aula, últimos 7 e 30 dias |
 
 **Acesso:**
-- **Agora (teste):** login com usuário e senha via Better Auth (`emailAndPassword`, `disableSignUp: true`). O seed cria o usuário admin com as credenciais de `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` e o vincula ao `Profile` via `ProfileMember`. Rotas `/admin/*` protegidas por sessão.
+- **Agora (teste):** login com usuário e senha via Better Auth (`emailAndPassword`, `disableSignUp: true`). As credenciais vêm de `ADMIN_EMAIL`/`ADMIN_PASSWORD`: ao subir, o servidor (`instrumentation.ts`) cria ou atualiza o admin, vincula ao `Profile` via `ProfileMember` e derruba sessões antigas se algo mudou. Painel protegido por sessão e escondido em `/<ADMIN_PATH>`.
 - **Fase 5:** troca por login com Google. Só e-mails em `ADMIN_EMAILS` entram, e o login por senha é removido. Como a sessão e o `ProfileMember` são os mesmos, o resto do admin não muda.
 
 ---
@@ -233,7 +233,7 @@ Cada fase é deployável e útil sozinha.
 **A página vai ao ar.**
 - [ ] Railway: serviço Next (`output: "standalone"`) + Postgres, variáveis de ambiente, deploy automático da `main`
 - [ ] Migrations e seed rodando no Railway
-- [ ] Login continua por e-mail + senha: `SEED_ADMIN_PASSWORD` forte e `BETTER_AUTH_SECRET` próprio de produção
+- [ ] Login continua por e-mail + senha: `ADMIN_PASSWORD` forte, `ADMIN_PATH` novo e `BETTER_AUTH_SECRET` próprio de produção
 - [ ] Revisar a revalidação/ISR no container (uma réplica)
 - [ ] Variáveis `S3_*` do bucket no serviço Next (referenciar as do Railway Bucket)
 
@@ -241,12 +241,12 @@ Cada fase é deployável e útil sozinha.
 **Ela entra com a conta Google, sem senha.**
 - [ ] OAuth Client no Google Cloud Console (callback para a URL do Railway)
 - [ ] Better Auth com Google + allowlist `ADMIN_EMAILS` (cadastro só para e-mails da lista, vinculando ao `Profile` via `ProfileMember`)
-- [ ] Remover login por e-mail + senha e as variáveis `SEED_ADMIN_*`
+- [ ] Remover login por e-mail + senha e as variáveis `ADMIN_EMAIL`/`ADMIN_PASSWORD`
 
 ### Futuro (não planejado)
 - Upload de imagem de fundo (mesmo bucket da foto de perfil)
 - Domínio próprio (ativar middleware + domínio no Railway)
-- Multiusuário: cadastro aberto criando `Profile`, onboarding, escolha de slug
+- Multiusuário (v2): cadastro aberto criando `Profile`, onboarding, cada um escolhe o próprio endereço (hoje fixo em `PROFILE_SLUG`)
 - Analytics de visitas (Umami)
 - Smoke tests E2E (Playwright)
 - Cache handler compartilhado (Redis) se precisar de múltiplas réplicas
@@ -260,9 +260,9 @@ Cada fase é deployável e útil sozinha.
 DATABASE_URL=postgres://linktime:linktime@localhost:5432/linktime
 BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=http://localhost:3000
-DEFAULT_PROFILE_SLUG=
-SEED_ADMIN_EMAIL=admin@linktime.local
-SEED_ADMIN_PASSWORD=
+ADMIN_PATH=
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
 
 # Fase 5
 GOOGLE_CLIENT_ID=

@@ -27,6 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { reorderLinks } from "./actions";
+import { useAdminHref } from "@/components/admin/admin-base";
 
 export type LinkItem = {
   id: string;
@@ -109,6 +110,7 @@ export function SortableLinks({ initialLinks }: { initialLinks: LinkItem[] }) {
 }
 
 function SortableRow({ link }: { link: LinkItem }) {
+  const adminHref = useAdminHref();
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: link.id });
 
@@ -135,7 +137,7 @@ function SortableRow({ link }: { link: LinkItem }) {
       <span className="flex size-8 shrink-0 items-center justify-center">
         {link.icon && <Icon name={link.icon} size={20} />}
       </span>
-      <Link href={`/admin/links/${link.id}`} className="flex min-w-0 flex-1 flex-col hover:underline">
+      <Link href={adminHref(`/links/${link.id}`)} className="flex min-w-0 flex-1 flex-col hover:underline">
         <span className="truncate font-medium">{link.label}</span>
         <span className="truncate text-xs text-muted-foreground">{link.url}</span>
       </Link>

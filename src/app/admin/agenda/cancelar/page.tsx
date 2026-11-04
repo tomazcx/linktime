@@ -7,11 +7,12 @@ import { formatDayLabel } from "@/lib/schedule/format";
 import { cancelOccurrence } from "../actions";
 import { loadOccurrence } from "../occurrence";
 import { CancelOccurrenceForm } from "../occurrence-forms";
+import { adminHref } from "@/lib/admin-path";
 
 export default function CancelOccurrencePage({ searchParams }: PageProps<"/admin/agenda/cancelar">) {
   return (
     <>
-      <PageHeader title="Cancelar aula" back={{ href: "/admin", label: "Próximos dias" }} />
+      <PageHeader title="Cancelar aula" back={{ href: adminHref(), label: "Próximos dias" }} />
       <Suspense fallback={<PageLoading />}>
         <CancelOccurrence searchParams={searchParams} />
       </Suspense>

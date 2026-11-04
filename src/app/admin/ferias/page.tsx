@@ -8,6 +8,7 @@ import { requireProfile } from "@/lib/admin";
 import { toLocalDate } from "@/lib/schedule/dates";
 import { formatLongDate } from "@/lib/schedule/format";
 import { cn } from "@/lib/utils";
+import { adminHref } from "@/lib/admin-path";
 
 export default function BlackoutsPage() {
   return (
@@ -15,7 +16,7 @@ export default function BlackoutsPage() {
       <PageHeader
         title="Férias e pausas"
         description="Períodos sem aula. Sua página mostra um aviso no lugar das aulas."
-        action={{ href: "/admin/ferias/novo", label: "Novo período" }}
+        action={{ href: adminHref("/ferias/novo"), label: "Novo período" }}
       />
       <Suspense fallback={<PageLoading />}>
         <BlackoutList />
@@ -48,7 +49,7 @@ async function BlackoutList() {
         return (
           <li key={b.id}>
             <Link
-              href={`/admin/ferias/${b.id}`}
+              href={adminHref(`/ferias/${b.id}`)}
               className={cn("flex flex-col gap-0.5 p-4 hover:bg-muted/50", past && "opacity-60")}
             >
               <span className="font-medium">

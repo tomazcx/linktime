@@ -7,11 +7,12 @@ import { formatDayLabel } from "@/lib/schedule/format";
 import { changeOccurrence } from "../actions";
 import { loadOccurrence } from "../occurrence";
 import { ChangeOccurrenceForm } from "../occurrence-forms";
+import { adminHref } from "@/lib/admin-path";
 
 export default function ChangeOccurrencePage({ searchParams }: PageProps<"/admin/agenda/alterar">) {
   return (
     <>
-      <PageHeader title="Alterar esta aula" back={{ href: "/admin", label: "Próximos dias" }} />
+      <PageHeader title="Alterar esta aula" back={{ href: adminHref(), label: "Próximos dias" }} />
       <Suspense fallback={<PageLoading />}>
         <ChangeOccurrence searchParams={searchParams} />
       </Suspense>

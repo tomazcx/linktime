@@ -24,7 +24,7 @@ async function EditProfile() {
   return (
     <div className="flex flex-col gap-8">
       <AvatarField avatarUrl={p.avatarUrl} displayName={p.displayName} />
-      <ProfileForm defaultValues={{ displayName: p.displayName, slug: p.slug, bio: p.bio }} />
+      <ProfileForm defaultValues={{ displayName: p.displayName, bio: p.bio }} publicPath={`/${p.slug}`} />
     </div>
   );
 }

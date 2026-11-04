@@ -9,6 +9,7 @@ import { requireProfile, revalidateProfile } from "@/lib/admin";
 import { zonedLocalToUtc } from "@/lib/schedule/dates";
 import { formDataToObject, invalid, type FormState } from "@/lib/validation/form";
 import { linkSchema } from "@/lib/validation/schemas";
+import { adminHref } from "@/lib/admin-path";
 
 function toRow(data: z.infer<typeof linkSchema>, timezone: string) {
   return {
@@ -35,7 +36,7 @@ export async function createLink(_prev: FormState, formData: FormData): Promise<
     position: (last ?? -1) + 1,
   });
   revalidateProfile(profile.id);
-  redirect("/admin/links");
+  redirect(adminHref("/links"));
 }
 
 export async function updateLink(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
@@ -51,14 +52,14 @@ export async function updateLink(id: string, _prev: FormState, formData: FormDat
   if (updated.length === 0) return { ok: false, message: "Link não encontrado." };
 
   revalidateProfile(profile.id);
-  redirect("/admin/links");
+  redirect(adminHref("/links"));
 }
 
 export async function deleteLink(id: string): Promise<{ message?: string }> {
   const profile = await requireProfile();
   await db.delete(link).where(and(eq(link.id, id), eq(link.profileId, profile.id)));
   revalidateProfile(profile.id);
-  redirect("/admin/links");
+  redirect(adminHref("/links"));
 }
 
 const reorderSchema = z.array(z.uuid()).max(500);

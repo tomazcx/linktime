@@ -14,6 +14,7 @@ import {
   extraClassSchema,
   occurrenceRefSchema,
 } from "@/lib/validation/schemas";
+import { adminHref } from "@/lib/admin-path";
 
 type OccurrenceRef = { slotId: string; date: string };
 
@@ -75,7 +76,7 @@ export async function cancelOccurrence(
 
   await upsertOccurrenceException(profile.id, ref, { type: "CANCELED", reason: parsed.data.reason });
   revalidateProfile(profile.id);
-  redirect("/admin");
+  redirect(adminHref());
 }
 
 /** Guarda só o que difere da aula fixa; se nada difere, volta ao normal. */
@@ -113,7 +114,7 @@ export async function changeOccurrence(
     await upsertOccurrenceException(profile.id, ref, { type: "CHANGED", ...overrides });
   }
   revalidateProfile(profile.id);
-  redirect("/admin");
+  redirect(adminHref());
 }
 
 async function isBlackedOut(profileId: string, date: string, studioId: string) {
@@ -174,7 +175,7 @@ export async function createExtraClass(_prev: FormState, formData: FormData): Pr
 
   await db.insert(classException).values({ ...result.data, type: "EXTRA", profileId: profile.id });
   revalidateProfile(profile.id);
-  redirect("/admin");
+  redirect(adminHref());
 }
 
 const extraWhere = (profileId: string, id: string) =>
@@ -198,12 +199,12 @@ export async function updateExtraClass(id: string, _prev: FormState, formData: F
   if (updated.length === 0) return { ok: false, message: "Aula extra não encontrada." };
 
   revalidateProfile(profile.id);
-  redirect("/admin");
+  redirect(adminHref());
 }
 
 export async function deleteExtraClass(id: string): Promise<{ message?: string }> {
   const profile = await requireProfile();
   await db.delete(classException).where(extraWhere(profile.id, id));
   revalidateProfile(profile.id);
-  redirect("/admin");
+  redirect(adminHref());
 }

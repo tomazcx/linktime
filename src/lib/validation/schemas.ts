@@ -129,12 +129,5 @@ export const linkSchema = z
 
 export const profileSchema = z.object({
   displayName: requiredText(80),
-  slug: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .regex(/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/, "Use 3–40 letras minúsculas, números ou hífen"),
   bio: optionalText(160),
 });
-
-export const RESERVED_SLUGS = new Set(["admin", "login", "api", "r", "media", "_next", "favicon.ico"]);

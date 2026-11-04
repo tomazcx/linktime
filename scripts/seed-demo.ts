@@ -4,9 +4,10 @@ import { count, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { blackout, classException, classSlot, link, profile, studio } from "@/db/schema";
 import { addDays, toLocalDate } from "@/lib/schedule/dates";
+import { PROFILE_SLUG } from "@/lib/site";
 
 async function main() {
-  const slug = process.env.DEFAULT_PROFILE_SLUG!;
+  const slug = PROFILE_SLUG;
   const [p] = await db.select().from(profile).where(eq(profile.slug, slug));
   if (!p) throw new Error(`Perfil "${slug}" não existe. Rode npm run db:seed antes.`);
 

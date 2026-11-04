@@ -8,11 +8,12 @@ import { blackout, studio } from "@/db/schema";
 import { requireProfile } from "@/lib/admin";
 import { deleteBlackout, updateBlackout } from "../actions";
 import { BlackoutForm } from "../blackout-form";
+import { adminHref } from "@/lib/admin-path";
 
 export default function EditBlackoutPage({ params }: PageProps<"/admin/ferias/[id]">) {
   return (
     <>
-      <PageHeader title="Editar período" back={{ href: "/admin/ferias", label: "Férias e pausas" }} />
+      <PageHeader title="Editar período" back={{ href: adminHref("/ferias"), label: "Férias e pausas" }} />
       <Suspense fallback={<PageLoading />}>
         <EditBlackout params={params} />
       </Suspense>

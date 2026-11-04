@@ -6,11 +6,12 @@ import { studio } from "@/db/schema";
 import { requireProfile } from "@/lib/admin";
 import { createBlackout } from "../actions";
 import { BlackoutForm } from "../blackout-form";
+import { adminHref } from "@/lib/admin-path";
 
 export default function NewBlackoutPage() {
   return (
     <>
-      <PageHeader title="Novo período" back={{ href: "/admin/ferias", label: "Férias e pausas" }} />
+      <PageHeader title="Novo período" back={{ href: adminHref("/ferias"), label: "Férias e pausas" }} />
       <Suspense fallback={<PageLoading />}>
         <NewBlackout />
       </Suspense>

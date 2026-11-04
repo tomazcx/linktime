@@ -8,6 +8,7 @@ import { blackout, studio } from "@/db/schema";
 import { requireProfile, revalidateProfile } from "@/lib/admin";
 import { formDataToObject, invalid, type FormState } from "@/lib/validation/form";
 import { blackoutSchema } from "@/lib/validation/schemas";
+import { adminHref } from "@/lib/admin-path";
 
 async function parseBlackout(
   profileId: string,
@@ -32,7 +33,7 @@ export async function createBlackout(_prev: FormState, formData: FormData): Prom
 
   await db.insert(blackout).values({ ...result.data, profileId: profile.id });
   revalidateProfile(profile.id);
-  redirect("/admin/ferias");
+  redirect(adminHref("/ferias"));
 }
 
 export async function updateBlackout(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
@@ -48,12 +49,12 @@ export async function updateBlackout(id: string, _prev: FormState, formData: For
   if (updated.length === 0) return { ok: false, message: "Período não encontrado." };
 
   revalidateProfile(profile.id);
-  redirect("/admin/ferias");
+  redirect(adminHref("/ferias"));
 }
 
 export async function deleteBlackout(id: string): Promise<{ message?: string }> {
   const profile = await requireProfile();
   await db.delete(blackout).where(and(eq(blackout.id, id), eq(blackout.profileId, profile.id)));
   revalidateProfile(profile.id);
-  redirect("/admin/ferias");
+  redirect(adminHref("/ferias"));
 }

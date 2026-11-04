@@ -9,11 +9,12 @@ import { requireProfile } from "@/lib/admin";
 import { utcToZonedLocal } from "@/lib/schedule/dates";
 import { deleteLink, updateLink } from "../actions";
 import { LinkForm } from "../link-form";
+import { adminHref } from "@/lib/admin-path";
 
 export default function EditLinkPage({ params }: PageProps<"/admin/links/[id]">) {
   return (
     <>
-      <PageHeader title="Editar link" back={{ href: "/admin/links", label: "Links" }} />
+      <PageHeader title="Editar link" back={{ href: adminHref("/links"), label: "Links" }} />
       <Suspense fallback={<PageLoading />}>
         <EditLink params={params} />
       </Suspense>

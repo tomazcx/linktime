@@ -5,6 +5,7 @@ import { PageHeader, PageLoading } from "@/components/admin/page-header";
 import { db } from "@/db";
 import { studio } from "@/db/schema";
 import { requireProfile } from "@/lib/admin";
+import { adminHref } from "@/lib/admin-path";
 
 export default function StudiosPage() {
   return (
@@ -12,7 +13,7 @@ export default function StudiosPage() {
       <PageHeader
         title="Estúdios"
         description="Onde você dá aula e para onde o aluno vai para agendar."
-        action={{ href: "/admin/estudios/novo", label: "Novo estúdio" }}
+        action={{ href: adminHref("/estudios/novo"), label: "Novo estúdio" }}
       />
       <Suspense fallback={<PageLoading />}>
         <StudioList />
@@ -37,7 +38,7 @@ async function StudioList() {
     <ul className="flex flex-col divide-y rounded-lg border">
       {studios.map((s) => (
         <li key={s.id}>
-          <Link href={`/admin/estudios/${s.id}`} className="flex items-center gap-3 p-4 hover:bg-muted/50">
+          <Link href={adminHref(`/estudios/${s.id}`)} className="flex items-center gap-3 p-4 hover:bg-muted/50">
             <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: s.color }} />
             <span className="flex min-w-0 flex-col">
               <span className="font-medium">{s.name}</span>

@@ -7,11 +7,12 @@ import { studio } from "@/db/schema";
 import { requireProfile } from "@/lib/admin";
 import { createClassSlot } from "../actions";
 import { ClassSlotForm } from "../class-slot-form";
+import { adminHref } from "@/lib/admin-path";
 
 export default function NewClassSlotPage() {
   return (
     <>
-      <PageHeader title="Nova aula" back={{ href: "/admin/grade", label: "Grade fixa" }} />
+      <PageHeader title="Nova aula" back={{ href: adminHref("/grade"), label: "Grade fixa" }} />
       <Suspense fallback={<PageLoading />}>
         <NewClassSlot />
       </Suspense>
@@ -26,7 +27,7 @@ async function NewClassSlot() {
     .from(studio)
     .where(eq(studio.profileId, profile.id))
     .orderBy(asc(studio.name));
-  if (studios.length === 0) redirect("/admin/estudios/novo");
+  if (studios.length === 0) redirect(adminHref("/estudios/novo"));
 
   return <ClassSlotForm action={createClassSlot} studios={studios} />;
 }

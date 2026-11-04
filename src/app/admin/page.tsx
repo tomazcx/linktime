@@ -9,6 +9,7 @@ import type { Occurrence } from "@/lib/schedule/resolve-schedule";
 import { getCurrentAdmin } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { RestoreButton } from "./agenda/restore-button";
+import { adminHref } from "@/lib/admin-path";
 
 export default function AgendaPage() {
   return (
@@ -28,7 +29,7 @@ async function Agenda() {
       <div className="flex flex-col gap-3">
         <h1 className="text-2xl font-semibold">Próximos dias</h1>
         <div className="flex flex-wrap gap-2">
-          <Link href="/admin/agenda/extra/nova" className={buttonVariants({ size: "lg" })}>
+          <Link href={adminHref("/agenda/extra/nova")} className={buttonVariants({ size: "lg" })}>
             + Aula extra
           </Link>
           <a
@@ -45,7 +46,7 @@ async function Agenda() {
       {agenda.blackouts.map((b) => (
         <Link
           key={b.id}
-          href={`/admin/ferias/${b.id}`}
+          href={adminHref(`/ferias/${b.id}`)}
           className="rounded-lg bg-amber-100 px-4 py-3 text-sm text-amber-950 hover:bg-amber-200"
         >
           🌴 {b.studioId ? `${studioName(b.studioId)}: sem aulas` : "Sem aulas"} de {formatLongDate(b.startDate)} a{" "}
@@ -57,7 +58,7 @@ async function Agenda() {
       {agenda.studios.length === 0 ? (
         <div className="flex flex-col items-start gap-3 rounded-lg border p-4 text-sm">
           <p>Comece cadastrando os estúdios onde você dá aula e depois a sua grade fixa.</p>
-          <Link href="/admin/estudios/novo" className={buttonVariants({ variant: "outline" })}>
+          <Link href={adminHref("/estudios/novo")} className={buttonVariants({ variant: "outline" })}>
             Cadastrar estúdio
           </Link>
         </div>
@@ -70,7 +71,7 @@ async function Agenda() {
                   {formatDayLabel(day.date, agenda.today)}
                 </h2>
                 <Link
-                  href={`/admin/agenda/extra/nova?date=${day.date}`}
+                  href={adminHref(`/agenda/extra/nova?date=${day.date}`)}
                   className="text-xs text-muted-foreground hover:text-foreground"
                   aria-label={`Adicionar aula extra em ${formatDayLabel(day.date, agenda.today)}`}
                 >
@@ -123,16 +124,16 @@ function OccurrenceRow({ occurrence: o }: { occurrence: Occurrence }) {
 
       <div className="flex flex-wrap gap-2">
         {o.kind === "EXTRA" && (
-          <Link href={`/admin/agenda/extra/${o.exceptionId}`} className={small}>
+          <Link href={adminHref(`/agenda/extra/${o.exceptionId}`)} className={small}>
             Editar
           </Link>
         )}
         {o.slotId && o.status === "SCHEDULED" && (
           <>
-            <Link href={`/admin/agenda/cancelar?${ref}`} className={small}>
+            <Link href={adminHref(`/agenda/cancelar?${ref}`)} className={small}>
               Cancelar
             </Link>
-            <Link href={`/admin/agenda/alterar?${ref}`} className={small}>
+            <Link href={adminHref(`/agenda/alterar?${ref}`)} className={small}>
               Alterar
             </Link>
           </>
@@ -148,7 +149,7 @@ function OccurrenceRow({ occurrence: o }: { occurrence: Occurrence }) {
           <RestoreButton slotId={o.slotId} date={o.date} label="Seguir as férias" />
         )}
         {o.slotId && o.status === "BLACKED_OUT" && o.blackoutId && (
-          <Link href={`/admin/agenda/alterar?${ref}`} className={small}>
+          <Link href={adminHref(`/agenda/alterar?${ref}`)} className={small}>
             Dar esta aula mesmo assim
           </Link>
         )}

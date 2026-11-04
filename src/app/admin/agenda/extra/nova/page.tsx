@@ -8,6 +8,7 @@ import { requireProfile } from "@/lib/admin";
 import { toLocalDate } from "@/lib/schedule/dates";
 import { createExtraClass } from "../../actions";
 import { ExtraClassForm } from "../../occurrence-forms";
+import { adminHref } from "@/lib/admin-path";
 
 export default function NewExtraClassPage({ searchParams }: PageProps<"/admin/agenda/extra/nova">) {
   return (
@@ -15,7 +16,7 @@ export default function NewExtraClassPage({ searchParams }: PageProps<"/admin/ag
       <PageHeader
         title="Aula extra"
         description="Uma aula avulsa, fora da grade fixa. Aparece mesmo durante as férias."
-        back={{ href: "/admin", label: "Próximos dias" }}
+        back={{ href: adminHref(), label: "Próximos dias" }}
       />
       <Suspense fallback={<PageLoading />}>
         <NewExtraClass searchParams={searchParams} />
@@ -32,7 +33,7 @@ async function NewExtraClass({ searchParams }: Pick<PageProps<"/admin/agenda/ext
     .from(studio)
     .where(eq(studio.profileId, profile.id))
     .orderBy(asc(studio.name));
-  if (studios.length === 0) redirect("/admin/estudios/novo");
+  if (studios.length === 0) redirect(adminHref("/estudios/novo"));
 
   const initialDate =
     typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : toLocalDate(new Date(), profile.timezone);

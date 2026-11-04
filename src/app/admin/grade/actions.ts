@@ -8,6 +8,7 @@ import { classSlot, studio } from "@/db/schema";
 import { requireProfile, revalidateProfile } from "@/lib/admin";
 import { formDataToObject, invalid, type FormState } from "@/lib/validation/form";
 import { classSlotSchema } from "@/lib/validation/schemas";
+import { adminHref } from "@/lib/admin-path";
 
 type ClassSlotInput = z.infer<typeof classSlotSchema>;
 
@@ -35,7 +36,7 @@ export async function createClassSlot(_prev: FormState, formData: FormData): Pro
 
   await db.insert(classSlot).values({ ...result.data, profileId: profile.id });
   revalidateProfile(profile.id);
-  redirect("/admin/grade");
+  redirect(adminHref("/grade"));
 }
 
 export async function updateClassSlot(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
@@ -51,7 +52,7 @@ export async function updateClassSlot(id: string, _prev: FormState, formData: Fo
   if (updated.length === 0) return { ok: false, message: "Aula não encontrada." };
 
   revalidateProfile(profile.id);
-  redirect("/admin/grade");
+  redirect(adminHref("/grade"));
 }
 
 export async function toggleClassSlot(id: string, active: boolean) {
@@ -67,5 +68,5 @@ export async function deleteClassSlot(id: string): Promise<{ message?: string }>
   const profile = await requireProfile();
   await db.delete(classSlot).where(and(eq(classSlot.id, id), eq(classSlot.profileId, profile.id)));
   revalidateProfile(profile.id);
-  redirect("/admin/grade");
+  redirect(adminHref("/grade"));
 }

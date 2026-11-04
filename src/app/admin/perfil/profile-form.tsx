@@ -11,8 +11,10 @@ import { updateProfile } from "./actions";
 
 export function ProfileForm({
   defaultValues,
+  publicPath,
 }: {
-  defaultValues: { displayName: string; slug: string; bio: string | null };
+  defaultValues: { displayName: string; bio: string | null };
+  publicPath: string;
 }) {
   const { state, pending, formProps } = useFormAction<FormState>(updateProfile, {});
   const [bio, setBio] = useState(defaultValues.bio ?? "");
@@ -30,17 +32,12 @@ export function ProfileForm({
       <Field label="Nome" htmlFor="displayName" error={e.displayName}>
         <Input id="displayName" name="displayName" defaultValue={defaultValues.displayName} required maxLength={80} />
       </Field>
-      <Field
-        label="Endereço da página"
-        htmlFor="slug"
-        error={e.slug}
-        hint="Letras minúsculas, números e hífen. Mudar quebra links já divulgados."
-      >
-        <div className="flex items-center gap-1 text-sm text-muted-foreground">
-          <span>/</span>
-          <Input id="slug" name="slug" defaultValue={defaultValues.slug} required maxLength={40} />
-        </div>
-      </Field>
+      <div className="flex flex-col gap-1 text-sm">
+        <span className="font-medium">Endereço da página</span>
+        <a href={publicPath} target="_blank" rel="noopener noreferrer" className="w-fit underline underline-offset-2">
+          {publicPath}
+        </a>
+      </div>
       <Field label="Bio" htmlFor="bio" error={e.bio} hint={`${bio.length}/160`}>
         <Textarea id="bio" name="bio" value={bio} onChange={(ev) => setBio(ev.target.value)} maxLength={160} />
       </Field>

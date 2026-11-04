@@ -8,11 +8,12 @@ import { classException, studio } from "@/db/schema";
 import { requireProfile } from "@/lib/admin";
 import { deleteExtraClass, updateExtraClass } from "../../actions";
 import { ExtraClassForm } from "../../occurrence-forms";
+import { adminHref } from "@/lib/admin-path";
 
 export default function EditExtraClassPage({ params }: PageProps<"/admin/agenda/extra/[id]">) {
   return (
     <>
-      <PageHeader title="Editar aula extra" back={{ href: "/admin", label: "Próximos dias" }} />
+      <PageHeader title="Editar aula extra" back={{ href: adminHref(), label: "Próximos dias" }} />
       <Suspense fallback={<PageLoading />}>
         <EditExtraClass params={params} />
       </Suspense>

@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { adminHref } from "@/lib/admin-path";
 
 const loginSchema = z.object({
   email: z.email(),
@@ -23,10 +24,10 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     if (err instanceof APIError) return { error: "E-mail ou senha inválidos." };
     throw err;
   }
-  redirect("/admin");
+  redirect(adminHref());
 }
 
 export async function logout() {
   await auth.api.signOut({ headers: await headers() });
-  redirect("/login");
+  redirect(adminHref("/login"));
 }

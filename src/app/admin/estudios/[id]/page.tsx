@@ -8,11 +8,12 @@ import { studio } from "@/db/schema";
 import { requireProfile } from "@/lib/admin";
 import { deleteStudio, updateStudio } from "../actions";
 import { StudioForm } from "../studio-form";
+import { adminHref } from "@/lib/admin-path";
 
 export default function EditStudioPage({ params }: PageProps<"/admin/estudios/[id]">) {
   return (
     <>
-      <PageHeader title="Editar estúdio" back={{ href: "/admin/estudios", label: "Estúdios" }} />
+      <PageHeader title="Editar estúdio" back={{ href: adminHref("/estudios"), label: "Estúdios" }} />
       <Suspense fallback={<PageLoading />}>
         <EditStudio params={params} />
       </Suspense>

@@ -4,17 +4,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { useAdminHref } from "./admin-base";
 
-const items: { href: string; label: string; match?: string[] }[] = [
-  { href: "/admin", label: "Próximos dias", match: ["/admin/agenda"] },
-  { href: "/admin/grade", label: "Grade" },
-  { href: "/admin/ferias", label: "Férias" },
-  { href: "/admin/estudios", label: "Estúdios" },
-  { href: "/admin/links", label: "Links" },
-  { href: "/admin/aparencia", label: "Aparência" },
-  { href: "/admin/metricas", label: "Métricas" },
-  { href: "/admin/perfil", label: "Perfil" },
+// Caminhos relativos à base do painel.
+const items: { path: string; label: string; match?: string[] }[] = [
+  { path: "", label: "Próximos dias", match: ["/agenda"] },
+  { path: "/grade", label: "Grade" },
+  { path: "/ferias", label: "Férias" },
+  { path: "/estudios", label: "Estúdios" },
+  { path: "/links", label: "Links" },
+  { path: "/aparencia", label: "Aparência" },
+  { path: "/metricas", label: "Métricas" },
+  { path: "/perfil", label: "Perfil" },
 ];
+
+/**
+ * Tira o primeiro segmento: no servidor o pathname é o interno (/admin/...) e no
+ * navegador é o público (/<segredo>/...). Assim os dois marcam a mesma aba.
+ */
+function relativePath(pathname: string) {
+  return pathname.replace(/^\/[^/]+/, "");
+}
 
 export function AdminNav() {
   const pathname = usePathname();
@@ -34,19 +44,21 @@ export function AdminNav() {
 
 /** Sem pathname (fallback do Suspense) renderiza as abas sem marcar a ativa. */
 export function AdminNavList({ pathname }: { pathname: string | null }) {
+  const adminHref = useAdminHref();
+  const current = pathname === null ? null : relativePath(pathname);
   return (
     <nav aria-label="Painel" className="-mx-4 overflow-x-auto px-4">
       <ul className="flex gap-1 border-b">
         {items.map((item) => {
           const active =
-            pathname !== null &&
-            (item.href === "/admin"
-              ? pathname === "/admin" || (item.match ?? []).some((m) => pathname.startsWith(m))
-              : pathname.startsWith(item.href));
+            current !== null &&
+            (item.path === ""
+              ? current === "" || (item.match ?? []).some((m) => current.startsWith(m))
+              : current.startsWith(item.path));
           return (
-            <li key={item.href}>
+            <li key={item.path}>
               <Link
-                href={item.href}
+                href={adminHref(item.path)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "-mb-px block border-b-2 border-transparent px-3 py-2 text-sm whitespace-nowrap text-muted-foreground transition hover:text-foreground",

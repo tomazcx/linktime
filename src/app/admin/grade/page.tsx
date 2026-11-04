@@ -9,6 +9,7 @@ import { requireProfile } from "@/lib/admin";
 import { WEEKDAYS } from "@/lib/schedule/format";
 import { cn } from "@/lib/utils";
 import { ActiveToggle } from "./active-toggle";
+import { adminHref } from "@/lib/admin-path";
 
 const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
@@ -18,7 +19,7 @@ export default function SchedulePage() {
       <PageHeader
         title="Grade fixa"
         description="Aulas que se repetem toda semana."
-        action={{ href: "/admin/grade/nova", label: "Nova aula" }}
+        action={{ href: adminHref("/grade/nova"), label: "Nova aula" }}
       />
       <Suspense fallback={<PageLoading />}>
         <SlotList />
@@ -42,7 +43,7 @@ async function SlotList() {
     return (
       <div className="flex flex-col items-start gap-3 rounded-lg border p-4 text-sm">
         <p>Antes de montar a grade, cadastre pelo menos um estúdio.</p>
-        <Link href="/admin/estudios/novo" className={buttonVariants({ variant: "outline" })}>
+        <Link href={adminHref("/estudios/novo")} className={buttonVariants({ variant: "outline" })}>
           Cadastrar estúdio
         </Link>
       </div>
@@ -69,7 +70,7 @@ async function SlotList() {
                 const st = studioById.get(s.studioId);
                 return (
                   <li key={s.id} className={cn("flex items-center gap-3 p-4", !s.active && "opacity-50")}>
-                    <Link href={`/admin/grade/${s.id}`} className="flex min-w-0 flex-1 flex-col hover:underline">
+                    <Link href={adminHref(`/grade/${s.id}`)} className="flex min-w-0 flex-1 flex-col hover:underline">
                       <span className="font-medium tabular-nums">
                         {s.startTime.slice(0, 5)} · {s.title}
                       </span>
