@@ -87,7 +87,7 @@ describe("linkSchema", () => {
 
 describe("profileSchema", () => {
   it("valida slug", () => {
-    const ok = profileSchema.parse({ displayName: "Ana", slug: "Ana-Yoga", bio: "", avatarUrl: "" });
+    const ok = profileSchema.parse({ displayName: "Ana", slug: "Ana-Yoga", bio: "" });
     expect(ok.slug).toBe("ana-yoga");
     expect(profileSchema.safeParse({ displayName: "Ana", slug: "a" }).success).toBe(false);
     expect(profileSchema.safeParse({ displayName: "Ana", slug: "ana yoga" }).success).toBe(false);

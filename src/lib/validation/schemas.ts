@@ -135,13 +135,6 @@ export const profileSchema = z.object({
     .toLowerCase()
     .regex(/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/, "Use 3–40 letras minúsculas, números ou hífen"),
   bio: optionalText(160),
-  avatarUrl: z
-    .string()
-    .trim()
-    .transform((v) => (v === "" ? null : v))
-    .refine((v) => v === null || /^(\/|https:\/\/)/.test(v), "Use um caminho /... ou https://")
-    .nullable()
-    .default(null),
 });
 
-export const RESERVED_SLUGS = new Set(["admin", "login", "api", "r", "_next", "favicon.ico"]);
+export const RESERVED_SLUGS = new Set(["admin", "login", "api", "r", "media", "_next", "favicon.ico"]);

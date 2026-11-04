@@ -12,7 +12,7 @@ import { updateProfile } from "./actions";
 export function ProfileForm({
   defaultValues,
 }: {
-  defaultValues: { displayName: string; slug: string; bio: string | null; avatarUrl: string | null };
+  defaultValues: { displayName: string; slug: string; bio: string | null };
 }) {
   const { state, pending, formProps } = useFormAction<FormState>(updateProfile, {});
   const [bio, setBio] = useState(defaultValues.bio ?? "");
@@ -43,14 +43,6 @@ export function ProfileForm({
       </Field>
       <Field label="Bio" htmlFor="bio" error={e.bio} hint={`${bio.length}/160`}>
         <Textarea id="bio" name="bio" value={bio} onChange={(ev) => setBio(ev.target.value)} maxLength={160} />
-      </Field>
-      <Field
-        label="Foto"
-        htmlFor="avatarUrl"
-        error={e.avatarUrl}
-        hint="Caminho da imagem em /public (ex.: /avatars/ana.jpg) ou link https://."
-      >
-        <Input id="avatarUrl" name="avatarUrl" defaultValue={defaultValues.avatarUrl ?? ""} />
       </Field>
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Salvando…" : "Salvar"}

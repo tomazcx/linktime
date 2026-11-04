@@ -8,6 +8,7 @@ Requisitos: Node 22, Docker.
 
 ```bash
 cp .env.example .env          # ajuste BETTER_AUTH_SECRET (openssl rand -base64 32) e a senha do seed
+                              # foto de perfil: preencha as variáveis S3_* com as credenciais do bucket
 docker compose up -d          # Postgres em localhost:5432
 npm install
 npm run db:migrate            # aplica migrations

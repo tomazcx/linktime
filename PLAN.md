@@ -15,7 +15,7 @@ Página estilo Linktree para uma professora de yoga divulgar **horários das aul
 - Métricas próprias de cliques em links e aulas.
 
 ### Fora (por enquanto)
-- Upload de imagens (avatar é estático em `public/`; sem imagem de fundo).
+- Imagem de fundo (a foto de perfil já tem upload).
 - Cadastro aberto/multiusuário (estrutura pronta, funcionalidade não).
 - Domínio customizado (middleware preparado, inativo).
 - Aulas online, inscrições ou pagamentos.
@@ -34,7 +34,7 @@ Página estilo Linktree para uma professora de yoga divulgar **horários das aul
 | ORM / DB | Drizzle ORM + PostgreSQL |
 | Auth | Better Auth. **Agora:** e-mail + senha (só para teste, cadastro desabilitado, usuário criado via seed). **Fase 5:** Google OAuth + allowlist via `ADMIN_EMAILS` |
 | Desenvolvimento | Local: Postgres via Docker Compose, `next dev` |
-| Hospedagem (Fase 4) | Railway: serviço Next (`output: "standalone"`) + Postgres |
+| Hospedagem (Fase 4) | Railway: serviço Next (`output: "standalone"`) + Postgres + Bucket (foto de perfil) |
 | URL | Local: `localhost:3000/[slug]`. Produção: `linktime.up.railway.app/[slug]` |
 | Testes | Vitest (TDD na lógica de agenda) |
 | CI | GitHub Actions: typecheck, lint, test. Deploy automático da `main` pelo Railway (Fase 4) |
@@ -43,6 +43,7 @@ Página estilo Linktree para uma professora de yoga divulgar **horários das aul
 - Railway Hobby custa cerca de US$ 5/mês.
 - O cache de ISR fica no disco do container. Com **uma réplica** funciona. Para escalar horizontalmente, é preciso um cache handler compartilhado (Redis).
 - Fontes via `next/font` de uma lista fixa (~10 Google Fonts).
+- Foto de perfil: o bucket do Railway é privado; a rota `/media/[...key]` serve o arquivo com cache `immutable` (cada upload gera chave nova). O upload é reduzido no navegador e normalizado com `sharp` (512×512 WebP, sem EXIF).
 
 ---
 
@@ -53,7 +54,7 @@ Toda entidade de conteúdo tem `profileId`, para estar pronta para multiusuário
 ```ts
 Profile {
   id, slug (unique), displayName, bio? (~160 chars),
-  avatarUrl?            // hoje: /avatars/<slug>.jpg
+  avatarUrl?            // /media/avatars/<profileId>/<id>.webp (bucket)
   theme: Theme (jsonb)
   customDomain?         // preparado, inativo
   timezone              // "America/Sao_Paulo"
@@ -234,6 +235,7 @@ Cada fase é deployável e útil sozinha.
 - [ ] Migrations e seed rodando no Railway
 - [ ] Login continua por e-mail + senha: `SEED_ADMIN_PASSWORD` forte e `BETTER_AUTH_SECRET` próprio de produção
 - [ ] Revisar a revalidação/ISR no container (uma réplica)
+- [ ] Variáveis `S3_*` do bucket no serviço Next (referenciar as do Railway Bucket)
 
 ### Fase 5: Login com Google
 **Ela entra com a conta Google, sem senha.**
@@ -242,7 +244,7 @@ Cada fase é deployável e útil sozinha.
 - [ ] Remover login por e-mail + senha e as variáveis `SEED_ADMIN_*`
 
 ### Futuro (não planejado)
-- Upload de imagens (Cloudflare R2 / Railway Bucket): avatar, fundo
+- Upload de imagem de fundo (mesmo bucket da foto de perfil)
 - Domínio próprio (ativar middleware + domínio no Railway)
 - Multiusuário: cadastro aberto criando `Profile`, onboarding, escolha de slug
 - Analytics de visitas (Umami)
